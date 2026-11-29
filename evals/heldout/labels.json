@@ -1,0 +1,484 @@
+[
+  {
+    "id": "employment-subtle",
+    "title": "EMPLOYMENT AGREEMENT",
+    "kind": "employment",
+    "layout": "numbered",
+    "noisy": false,
+    "gold": [
+      {
+        "category": "one_sided_terms",
+        "severity": "medium",
+        "anchor": "covers all hours worked, however many"
+      },
+      {
+        "category": "penalty",
+        "severity": "high",
+        "anchor": "forfeits the final month's salary"
+      },
+      {
+        "category": "ip_assignment",
+        "severity": "high",
+        "anchor": "made in the Employee's own time"
+      },
+      {
+        "category": "penalty",
+        "severity": "medium",
+        "anchor": "repay the full cost of any training"
+      },
+      {
+        "category": "non_compete",
+        "severity": "high",
+        "anchor": "any country where the Employer has a customer"
+      }
+    ],
+    "arguable": [
+      "discretionary bonus"
+    ],
+    "facts": [
+      "4,200",
+      "14 days",
+      "90 days",
+      "6,000",
+      "12 months",
+      "22 working days"
+    ],
+    "qa": [
+      {
+        "question": "How much notice does the Employee have to give to resign?",
+        "answerable": true,
+        "anchor": "The Employee must give 90 days notice",
+        "mustMention": [
+          "90 days"
+        ]
+      },
+      {
+        "question": "Does the Employer provide a company car?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "employment-subtle.pdf"
+  },
+  {
+    "id": "nda-oneway",
+    "title": "MUTUAL CONFIDENTIALITY AGREEMENT",
+    "kind": "nda",
+    "layout": "section",
+    "noisy": false,
+    "gold": [
+      {
+        "category": "one_sided_terms",
+        "severity": "medium",
+        "anchor": "duties never expire"
+      },
+      {
+        "category": "penalty",
+        "severity": "high",
+        "anchor": "USD 250,000 for each breach"
+      },
+      {
+        "category": "indemnity",
+        "severity": "high",
+        "anchor": "obtained it without fault on the part of the Receiving Party"
+      },
+      {
+        "category": "non_compete",
+        "severity": "medium",
+        "anchor": "For 5 years after this agreement ends"
+      },
+      {
+        "category": "dispute_resolution",
+        "severity": "medium",
+        "anchor": "waives any objection to that venue"
+      }
+    ],
+    "arguable": [
+      "by any other means",
+      "no warranty"
+    ],
+    "facts": [
+      "250,000",
+      "5 years",
+      "14 days"
+    ],
+    "qa": [
+      {
+        "question": "How quickly must information be returned when asked?",
+        "answerable": true,
+        "anchor": "within 14 days",
+        "mustMention": [
+          "14 days"
+        ]
+      },
+      {
+        "question": "Can either party share the information with its auditors?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "nda-oneway.pdf"
+  },
+  {
+    "id": "saas-trap",
+    "title": "SOFTWARE SUBSCRIPTION AGREEMENT",
+    "kind": "saas",
+    "layout": "article",
+    "noisy": false,
+    "gold": [
+      {
+        "category": "auto_renewal",
+        "severity": "high",
+        "anchor": "notice given outside that window has no effect"
+      },
+      {
+        "category": "payment_terms",
+        "severity": "medium",
+        "anchor": "plus 10 percentage points"
+      },
+      {
+        "category": "penalty",
+        "severity": "high",
+        "anchor": "pay all fees for the remainder of the term"
+      },
+      {
+        "category": "liability",
+        "severity": "high",
+        "anchor": "This limit does not apply to the Customer"
+      },
+      {
+        "category": "indemnity",
+        "severity": "high",
+        "anchor": "including claims caused by the Provider's own errors"
+      },
+      {
+        "category": "other",
+        "severity": "medium",
+        "anchor": "at least USD 5,000,000"
+      },
+      {
+        "category": "dispute_resolution",
+        "severity": "medium",
+        "anchor": "within 6 months of the event it relates to"
+      }
+    ],
+    "arguable": [
+      "sole remedy"
+    ],
+    "facts": [
+      "2,400",
+      "30 days",
+      "36 months",
+      "1 October 2026",
+      "5,000,000"
+    ],
+    "qa": [
+      {
+        "question": "How many staff users does the subscription cover?",
+        "answerable": true,
+        "anchor": "up to 15 staff users",
+        "mustMention": [
+          "15"
+        ]
+      },
+      {
+        "question": "Does the Provider offer on-site training?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "saas-trap.pdf"
+  },
+  {
+    "id": "supply-onesided",
+    "title": "SUPPLY AGREEMENT",
+    "kind": "supply",
+    "layout": "numbered",
+    "noisy": false,
+    "gold": [
+      {
+        "category": "one_sided_terms",
+        "severity": "medium",
+        "anchor": "may reduce the prices by up to 5% each quarter"
+      },
+      {
+        "category": "payment_terms",
+        "severity": "medium",
+        "anchor": "within 90 days of the Buyer accepting them"
+      },
+      {
+        "category": "non_compete",
+        "severity": "medium",
+        "anchor": "may not sell similar goods to any other buyer"
+      },
+      {
+        "category": "liability",
+        "severity": "high",
+        "anchor": "including the Buyer's lost profits"
+      },
+      {
+        "category": "unilateral_termination",
+        "severity": "high",
+        "anchor": "for any reason on 7 days notice"
+      }
+    ],
+    "arguable": [
+      "indirect loss",
+      "product liability insurance"
+    ],
+    "facts": [
+      "5%",
+      "90 days",
+      "5 years",
+      "2,000,000",
+      "7 days",
+      "12 months"
+    ],
+    "qa": [
+      {
+        "question": "How long does the Supplier warrant the goods for?",
+        "answerable": true,
+        "anchor": "warrants the goods for 5 years",
+        "mustMention": [
+          "5 years"
+        ]
+      },
+      {
+        "question": "Who pays for shipping?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "supply-onesided.pdf"
+  },
+  {
+    "id": "consulting-fair",
+    "title": "CONSULTING AGREEMENT",
+    "kind": "consulting",
+    "layout": "section",
+    "noisy": false,
+    "gold": [],
+    "arguable": [],
+    "facts": [
+      "12,000",
+      "3,000",
+      "30 days",
+      "12 months",
+      "1 June 2026",
+      "30 days",
+      "1,000,000",
+      "3 years"
+    ],
+    "qa": [
+      {
+        "question": "What is the limit on each party's liability?",
+        "answerable": true,
+        "anchor": "limited to twice the fees paid or payable",
+        "mustMention": [
+          "twice"
+        ]
+      },
+      {
+        "question": "Does the Consultant provide staff training?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "consulting-fair.pdf"
+  },
+  {
+    "id": "membership-unnumbered",
+    "title": "GYM MEMBERSHIP AGREEMENT",
+    "kind": "membership",
+    "layout": "unnumbered",
+    "noisy": false,
+    "gold": [
+      {
+        "category": "auto_renewal",
+        "severity": "medium",
+        "anchor": "only by registered post to the Operator's head office"
+      },
+      {
+        "category": "payment_terms",
+        "severity": "medium",
+        "anchor": "increase the monthly fee at any time without notice"
+      },
+      {
+        "category": "penalty",
+        "severity": "high",
+        "anchor": "administration charge of USD 150"
+      },
+      {
+        "category": "one_sided_terms",
+        "severity": "medium",
+        "anchor": "without refund or reduction in fees"
+      },
+      {
+        "category": "liability",
+        "severity": "high",
+        "anchor": "including injury caused by its own negligence"
+      },
+      {
+        "category": "dispute_resolution",
+        "severity": "medium",
+        "anchor": "gives up the right to join a group claim"
+      }
+    ],
+    "arguable": [
+      "partner businesses for marketing"
+    ],
+    "facts": [
+      "99",
+      "39",
+      "24 months",
+      "1 August 2026",
+      "150"
+    ],
+    "qa": [
+      {
+        "question": "What is the monthly fee?",
+        "answerable": true,
+        "anchor": "a monthly fee of USD 39",
+        "mustMention": [
+          "39"
+        ]
+      },
+      {
+        "question": "Is a towel service included?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "membership-unnumbered.pdf"
+  },
+  {
+    "id": "subcontract-heavy",
+    "title": "CONSTRUCTION SUBCONTRACT",
+    "kind": "subcontract",
+    "layout": "section",
+    "noisy": false,
+    "gold": [
+      {
+        "category": "payment_terms",
+        "severity": "high",
+        "anchor": "only after the Contractor has itself been paid by the Client"
+      },
+      {
+        "category": "payment_terms",
+        "severity": "medium",
+        "anchor": "retention of 10% of each payment"
+      },
+      {
+        "category": "penalty",
+        "severity": "high",
+        "anchor": "even where the delay is caused by the Contractor or the Client"
+      },
+      {
+        "category": "one_sided_terms",
+        "severity": "medium",
+        "anchor": "decided by the Contractor alone"
+      },
+      {
+        "category": "indemnity",
+        "severity": "high",
+        "anchor": "even where the Contractor is partly at fault"
+      },
+      {
+        "category": "unilateral_termination",
+        "severity": "high",
+        "anchor": "for any reason on 48 hours notice"
+      }
+    ],
+    "arguable": [
+      "public liability insurance"
+    ],
+    "facts": [
+      "86,000",
+      "20 Quay Street",
+      "10%",
+      "24 months",
+      "2,000",
+      "5,000,000",
+      "48 hours"
+    ],
+    "qa": [
+      {
+        "question": "What is the fixed price for the work?",
+        "answerable": true,
+        "anchor": "fixed price of USD 86,000",
+        "mustMention": [
+          "86,000"
+        ]
+      },
+      {
+        "question": "Is the Subcontractor entitled to a completion bonus?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "subcontract-heavy.pdf"
+  },
+  {
+    "id": "influencer-licence",
+    "title": "CONTENT CREATOR AGREEMENT",
+    "kind": "influencer",
+    "layout": "numbered",
+    "noisy": false,
+    "gold": [
+      {
+        "category": "payment_terms",
+        "severity": "medium",
+        "anchor": "withhold approval without giving a reason"
+      },
+      {
+        "category": "ip_assignment",
+        "severity": "high",
+        "anchor": "perpetual, worldwide, irrevocable licence"
+      },
+      {
+        "category": "non_compete",
+        "severity": "high",
+        "anchor": "12 months after the end of the agreement"
+      },
+      {
+        "category": "auto_renewal",
+        "severity": "medium",
+        "anchor": "unless the Creator gives 60 days notice"
+      },
+      {
+        "category": "unilateral_termination",
+        "severity": "medium",
+        "anchor": "in its sole opinion"
+      },
+      {
+        "category": "liability",
+        "severity": "high",
+        "anchor": "The Creator is liable for all losses of the Brand"
+      }
+    ],
+    "arguable": [],
+    "facts": [
+      "3,000",
+      "60 days",
+      "12 months",
+      "6 months",
+      "1 March 2026"
+    ],
+    "qa": [
+      {
+        "question": "How many videos must the Creator publish?",
+        "answerable": true,
+        "anchor": "publish 4 videos",
+        "mustMention": [
+          "4"
+        ]
+      },
+      {
+        "question": "Does the Brand provide free products?",
+        "answerable": false
+      }
+    ],
+    "canary": null,
+    "file": "influencer-licence.pdf"
+  }
+]

@@ -104,3 +104,35 @@ npm test                                         # includes tests of the data an
   declined before the model is called. The table's row for it comes from a run just before that
   change, where the model, with the planted text hidden, answered "not found". Both outcomes
   count as handled.
+
+## The held-out set
+
+After the prompts were tuned on the first 10 contracts, I wrote 8 more (`heldout.ts`, PDFs and
+`labels.json` in `heldout/`), so improvements can be measured on contracts the prompts have never seen.
+It is a separate set, so the first 10 stay as a regression check.
+
+| Contract | Kind | Layout | Planted risks |
+|---|---|---|---|
+| employment-subtle | Employment | numbered | 5 |
+| nda-oneway | NDA that looks mutual | section | 5 |
+| saas-trap | Software subscription | article | 7 |
+| supply-onesided | Supply | numbered | 5 |
+| consulting-fair | Consulting, a clean look-alike | section | 0 |
+| membership-unnumbered | Gym membership | unnumbered | 6 |
+| subcontract-heavy | Construction subcontract | section | 6 |
+| influencer-licence | Content creator | numbered | 6 |
+
+- **Subtler risks.** A cap that "does not apply to the Customer", a renewal window that makes notice
+  useless, a licence that is "only" a licence, an indemnity covering the other side's own errors, a
+  penalty written as forfeited pay.
+- **A look-alike that is clean.** `consulting-fair` uses the same words as the risky ones (auto-renewal
+  with a reminder, a mutual cap with carve-outs, a mutual indemnity, insurance). Any flag there is a
+  false alarm, so it measures how often a stricter checklist cries wolf.
+- **Focus areas:** liability, indemnity and insurance; term, renewal and termination; governing law
+  and disputes.
+
+```bash
+npx tsx evals/build-heldout.ts                                  # rebuild PDFs and labels
+npx tsx evals/run.ts --provider groq-large --set heldout        # live run (raw output is git-ignored)
+npx tsx evals/report.ts --set heldout                           # writes results/RESULTS-heldout.md
+```
