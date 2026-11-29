@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { MAX_PAGES, MAX_BYTES } from "@/lib/pdf/pages";
+import { MAX_PAGES } from "@/lib/pdf/pages";
 import type { LlmProvider } from "@/lib/llm/types";
 import { answerQuestion, validateQuestion } from "@/lib/qa/answer";
 import { isVerdictQuestion } from "@/lib/qa/verdict";
 import { MAX_QUESTION_CHARS } from "@/lib/qa/prompts";
-import { analyzeDocument, analyzeText } from "@/lib/pipeline/analyze-document";
+import { analyzeText } from "@/lib/pipeline/analyze-document";
 import { assertReadablePages } from "@/lib/pdf/pages";
 import { BadRequestError, describeForLog, LiveDisabledError, toApiError } from "./errors";
 import { isLiveEnabled } from "./live";
@@ -16,38 +16,6 @@ function errorResponse(err: unknown): Response {
   // Names and codes only. Never log messages or contract text.
   console.error(`[api] ${describeForLog(err)}`);
   return Response.json(body, { status, headers: JSON_HEADERS });
-}
-
-/** Multipart overhead allowance on top of the PDF size cap. */
-const MULTIPART_SLACK_BYTES = 64 * 1024;
-
-export async function handleAnalyze(
-  req: Request,
-  getProvider: () => LlmProvider,
-  live: () => boolean = isLiveEnabled,
-): Promise<Response> {
-  try {
-    if (!live()) throw new LiveDisabledError();
-    const declared = Number(req.headers.get("content-length") ?? "0");
-    if (declared > MAX_BYTES + MULTIPART_SLACK_BYTES) {
-      throw new BadRequestError(`That file is larger than ${MAX_BYTES / 1024 / 1024} MB. Try a smaller PDF.`, "FILE_TOO_LARGE");
-    }
-
-    let file: FormDataEntryValue | null;
-    try {
-      file = (await req.formData()).get("file");
-    } catch {
-      throw new BadRequestError("Please upload a PDF file.");
-    }
-    if (!(file instanceof File)) throw new BadRequestError("Please upload a PDF file.");
-
-    // Read into memory only. Nothing is written to disk or kept after the response.
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const result = await analyzeDocument(getProvider(), bytes);
-    return Response.json(result, { headers: JSON_HEADERS });
-  } catch (err) {
-    return errorResponse(err);
-  }
 }
 
 /** The browser sends the clauses back with each question, because the server stores nothing. */

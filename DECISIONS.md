@@ -152,7 +152,7 @@ are "decided, not built yet".
   holds the clauses and sends them back. The server stores nothing. The payload is
   validated (shape, page range, size caps) and only used as prompt text and as the
   source for checking citations, so a tampered payload only affects the person who sent it.
-- Routes: `POST /api/analyze` (multipart PDF), `POST /api/ask` (JSON), `GET /api/sample`
+- Routes: `POST /api/analyze-text` (redacted text pages, JSON, see D14), `POST /api/ask` (JSON), `GET /api/sample`
   (static cached result). Handlers take an injectable provider, so they are tested
   without network.
 - Safety rules, all tested: oversized uploads are rejected from their declared length
@@ -313,15 +313,28 @@ are "decided, not built yet".
   than a test, the phone pattern swallowed the clause number after it ("0958. 2. FEES" lost its "2."),
   which silently changed the redacted document's structure. The structure test now guards that.
 - Left open, on purpose:
-  - `POST /api/analyze` (upload a whole PDF) still exists for scripts, and bypasses redaction.
-    The interface never uses it. Recommended: remove it, so "the server never receives your PDF"
-    is true of the whole app. Not done without the owner's say-so.
+  - (Resolved) `POST /api/analyze`, which took a whole PDF, was removed at the owner's request, so
+    "the server never receives your PDF" is now true of the whole app. Scripts and the evals call the
+    pipeline directly and never go through a route. Its tests were ported to the text route, three of
+    them new there (dropped quotes are counted but never returned; a daily limit is not retried for
+    hours; an ordinary contract reports no AI-directed text).
   - Reading a PDF parses on the page's main thread, with a 45 second timeout, and needs the Iterator
     global (Safari 18.4 or newer). Older browsers get a clear message.
   - A convenience not built: select text in the preview to redact it. Today you type it in.
   - `LIVE_ANALYSIS` is read when the site is built, so changing it needs a redeploy. The route reads
     it at runtime, so an out-of-sync local run could show the page enabled while the route refuses.
-- Status: built.
+- Arabic and UAE contracts are NOT supported, which the owner (based in the UAE) hit first. Tested on
+  one made-up bilingual PDF printed from a browser, so other PDF producers may behave differently:
+  - Extraction returns shaped glyph forms in reversed visual order (`عقد خدمات مستقل` arrives as
+    `ﻞﻘﺘﺴﻣ تﺎﻣﺪﺧ ﺪﻘﻋ`). Names, addresses and labels in Arabic are therefore not found by the detectors.
+  - Typing an Arabic name into the tool finds nothing, so manual redaction does not work either.
+  - Arabic text is still sent to the model, garbled, so an Arabic name may leave the device even though
+    the person believes it was redacted.
+  - It also breaks the explainer: a model quote in correct Arabic can never match the reversed source,
+    so Arabic flags would always be dropped, and Arabic clause numbers are not recognised.
+  - Separate gaps with Latin digits: the Emirates ID (`784-1985-1234567-1`), Arabic-Indic digits in
+    phone numbers and IDs, and PO box addresses are not detected.
+- Status: built, with the Arabic gap above open.
 
 ## Future enhancements
 - Scanned PDFs through OCR.
