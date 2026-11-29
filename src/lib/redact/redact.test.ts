@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { extractPages } from "@/lib/pdf/extract";
 import { segment } from "@/lib/segment/segment";
+import { containsForeignScript, FOREIGN_PLACEHOLDER } from "@/lib/safety/foreign-text";
 import { FAKE, PII_PAGE } from "./fixtures";
 import { findPartyNames } from "./parties";
 import { addCustomTerm, applyRedactions, detect, normKey, redactQuestion, segmentPage } from "./redact";
@@ -255,6 +257,84 @@ describe("redactQuestion", () => {
   it("leaves an ordinary question alone", () => {
     expect(redactQuestion("Is there a late fee?", labels)).toEqual({ text: "Is there a late fee?", changed: false });
     expect(redactQuestion("How much notice is USD 2,000 worth?", labels).changed).toBe(false);
+  });
+});
+
+describe("text in other languages is held back, always", () => {
+  const bilingual = () => extractPages(new Uint8Array(readFileSync(path.join(process.cwd(), "public/samples/bilingual-example.pdf"))));
+  const AR = "\u0639\u0642\u062F \u062E\u062F\u0645\u0627\u062A \u0645\u0633\u062A\u0642\u0644";
+
+  it("lists all of it as one entry that is not a personal detail", () => {
+    const f = detect([page(`1. TERM. English here. ${AR}\n2. FEES. More English. ${AR} again`)]);
+    const held = f.filter((s) => s.kind === "FOREIGN");
+    expect(held).toHaveLength(1);
+    expect(held[0]).toMatchObject({ id: "foreign", source: "held", confidence: "high" });
+    expect(held[0].occurrences).toHaveLength(2);
+  });
+
+  it("replaces it with the placeholder even when nothing is ticked", () => {
+    const pages = [page(`1. TERM. English here. ${AR}`)];
+    const out = applyRedactions(pages, detect(pages), new Set());
+    expect(out.pages[0].text).toBe(`1. TERM. English here. ${FOREIGN_PLACEHOLDER}`);
+    expect(out.held).toBe(1);
+  });
+
+  it("is never counted as a redacted personal detail and has no label to look up", () => {
+    const pages = [page(`Contact ${FAKE.email}. ${AR}`)];
+    const s = detect(pages);
+    const out = applyRedactions(pages, s, all(s));
+    expect(out.replaced).toBe(1);
+    expect(out.held).toBe(1);
+    expect(out.labels.map((l) => l.kind)).toEqual(["EMAIL"]);
+  });
+
+  it("shows up in the preview as held, and cannot be turned off", () => {
+    const pages = [page(`Hello. ${AR}`)];
+    const s = detect(pages);
+    const segs = segmentPage(pages[0], s, new Set());
+    const held = segs.find((x) => x.held)!;
+    expect(held).toMatchObject({ selected: true, label: FOREIGN_PLACEHOLDER, text: AR });
+  });
+
+  it("is held back from a question too, and the typed text counts as changed", () => {
+    const q = redactQuestion(`What does ${AR} mean?`, []);
+    expect(q).toEqual({ text: `What does ${FOREIGN_PLACEHOLDER} mean?`, changed: true });
+  });
+
+  it("leaves English-only documents completely alone", () => {
+    const pages = [page("1. TERM. English only, with AED 24,000 and 75 days.")];
+    expect(detect(pages).filter((s) => s.kind === "FOREIGN")).toEqual([]);
+    expect(applyRedactions(pages, detect(pages), new Set()).held).toBe(0);
+  });
+
+  describe("on a real bilingual PDF (made-up contract, printed from a browser)", () => {
+    it("holds back every Arabic character and leaves the English text untouched", async () => {
+      const { pages } = await bilingual();
+      expect(pages.some((p) => containsForeignScript(p.text))).toBe(true); // the fixture really has Arabic
+      const s = detect(pages);
+      const out = applyRedactions(pages, s, new Set());
+      const text = out.pages.map((p) => p.text).join("\n");
+      expect(containsForeignScript(text)).toBe(false);
+      expect(out.held).toBeGreaterThan(3);
+      // Ordinary English content is untouched. (Personal details in it are redacted separately.)
+      for (const english of ["AED 24,000", "75 days", "24 hours notice", "TERMINATION", "FEES"]) expect(text, english).toContain(english);
+    });
+
+    it("still finds the personal details written in Latin letters, even next to Arabic", async () => {
+      const { pages } = await bilingual();
+      const found = detect(pages);
+      const kinds = new Set(found.map((x) => x.kind));
+      for (const k of ["EMAIL", "PHONE", "IBAN", "COMPANY", "PERSON"]) expect(kinds.has(k as never), k).toBe(true);
+      const email = found.find((x) => x.kind === "EMAIL")!;
+      expect(email.occurrences).toHaveLength(2); // once in the English line, once inside an Arabic line
+    });
+
+    it("keeps the English clauses (same ids, same pages) after holding the Arabic back", async () => {
+      const { pages } = await bilingual();
+      const out = applyRedactions(pages, detect(pages), new Set()).pages;
+      const ids = segment(out).clauses.map((c) => c.id);
+      for (const id of ["1", "2", "3", "4"]) expect(ids, id).toContain(id);
+    });
   });
 });
 

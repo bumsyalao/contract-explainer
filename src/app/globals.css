@@ -1063,3 +1063,29 @@ input {
     padding: 0.65rem 1rem;
   }
 }
+
+/* Text in another language: always held back, never sent. */
+.notice--held {
+  border-left-color: var(--action);
+}
+
+.held {
+  padding: 0.05em 0.35em;
+  background: var(--panel);
+  color: var(--ink-soft);
+  border: 1px dashed var(--ink-soft);
+  border-radius: 0.2em;
+  font-family: var(--font-ui);
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.held--found {
+  white-space: normal;
+  direction: rtl;
+  unicode-bidi: plaintext;
+}
+
+.redactbar__text p + p {
+  margin-top: 0.35rem;
+}

@@ -11,6 +11,7 @@ export type Kind =
   | "POSTCODE"
   | "ACCOUNT"
   | "DOB"
+  | "FOREIGN"
   | "OTHER";
 
 export const KIND_LABELS: Record<Kind, string> = {
@@ -26,6 +27,7 @@ export const KIND_LABELS: Record<Kind, string> = {
   POSTCODE: "Postcode",
   ACCOUNT: "Account or sort code",
   DOB: "Date of birth",
+  FOREIGN: "Text in another language",
   OTHER: "Other",
 };
 
@@ -45,7 +47,8 @@ export type RawSpan = {
   priority: number;
 };
 
-export type Source = "detected" | "contract" | "custom";
+/** "held" is text in another language, which is never sent. */
+export type Source = "detected" | "contract" | "custom" | "held";
 
 /** One distinct detail, with every place it occurs. Redacting it replaces all of them. */
 export type Suggestion = {

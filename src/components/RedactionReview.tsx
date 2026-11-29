@@ -2,6 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import type { Page } from "@/lib/pdf/pages";
+import { containsForeignScript, scriptsIn } from "@/lib/safety/foreign-text";
 import { addCustomTerm, applyRedactions, segmentPage, type Redacted } from "@/lib/redact/redact";
 import { KIND_LABELS, type Kind, type Suggestion } from "@/lib/redact/types";
 
@@ -40,17 +41,32 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
   const kindId = useId();
 
   const redacted = useMemo(() => applyRedactions(pages, suggestions, selected), [pages, suggestions, selected]);
-  const groups = KIND_ORDER.map((k) => ({ kind: k, items: suggestions.filter((s) => s.kind === k) })).filter((g) => g.items.length > 0);
+
+  // Text in another language is always held back and cannot be unticked, so it is explained here
+  // and kept out of the list of details the person can choose.
+  const heldEntry = suggestions.find((s) => s.kind === "FOREIGN");
+  const heldLanguages = useMemo(() => {
+    if (!heldEntry) return [];
+    const text = heldEntry.occurrences.map((o) => pages[o.page - 1]?.text.slice(o.start, o.end) ?? "").join(" ");
+    return scriptsIn(text);
+  }, [heldEntry, pages]);
+  const keepHeld = (ids: Set<string>) => (heldEntry ? new Set(ids).add(heldEntry.id) : ids);
+  const choosable = suggestions.filter((s) => s.kind !== "FOREIGN");
+  const groups = KIND_ORDER.map((k) => ({ kind: k, items: choosable.filter((s) => s.kind === k) })).filter((g) => g.items.length > 0);
 
   function toggle(id: string) {
     const next = new Set(selected);
     if (next.has(id)) next.delete(id);
     else next.add(id);
-    onChange({ suggestions, selected: next });
+    onChange({ suggestions, selected: keepHeld(next) });
   }
 
   function addOwn(e: React.FormEvent) {
     e.preventDefault();
+    if (containsForeignScript(term)) {
+      setFeedback("Text in other languages is already held back and never sent, so there is nothing to add.");
+      return;
+    }
     const found = addCustomTerm(pages, term, kind, suggestions);
     if (!found) {
       setFeedback(term.trim().length < 2 ? "Type at least two characters." : "That text is not in the document.");
@@ -58,13 +74,14 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
     }
     const exists = suggestions.some((s) => s.id === found.id);
     const nextSuggestions = exists ? suggestions.map((s) => (s.id === found.id ? found : s)) : [...suggestions, found];
-    onChange({ suggestions: nextSuggestions, selected: new Set(selected).add(found.id) });
+    onChange({ suggestions: nextSuggestions, selected: keepHeld(new Set(selected).add(found.id)) });
     setFeedback(`Added. Found in ${found.occurrences.length} ${found.occurrences.length === 1 ? "place" : "places"}.`);
     setTerm("");
   }
 
   const places = redacted.replaced;
   const details = redacted.labels.length;
+  const heldPassages = redacted.held;
 
   return (
     <main className="workspace">
@@ -81,6 +98,16 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
             Read the preview and add anything else below.
           </p>
 
+          {heldEntry && (
+            <p className="notice notice--held" role="note">
+              <strong>Only the English text is analysed.</strong> {heldPassages} {heldPassages === 1 ? "passage" : "passages"} in{" "}
+              {heldLanguages.length > 0 ? heldLanguages.join(" and ") : "another language"} {heldPassages === 1 ? "is" : "are"} not sent at all,
+              and the preview shows where. Translations add nothing to the analysis, and this tool cannot find or redact names in
+              other languages, so holding them back is the safe choice. If the contract says another language version prevails, this
+              analysis may not match what governs it.
+            </p>
+          )}
+
           {error && (
             <div className="alert" role="alert">
               <p>{error}</p>
@@ -90,18 +117,20 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
 
           <p className="review__count" aria-live="polite">
             {places === 0
-              ? "Nothing will be replaced. The AI would see the document exactly as it is."
+              ? heldPassages > 0
+                ? "No personal details will be replaced. The AI would see the English text exactly as it is."
+                : "Nothing will be replaced. The AI would see the document exactly as it is."
               : `${places} ${places === 1 ? "place" : "places"} will be replaced (${details} different ${details === 1 ? "detail" : "details"}).`}
           </p>
 
-          {suggestions.length === 0 && <p className="empty">Nothing was found automatically. That does not mean the document has nothing sensitive.</p>}
+          {choosable.length === 0 && <p className="empty">Nothing was found automatically. That does not mean the document has nothing sensitive.</p>}
 
-          {suggestions.length > 0 && (
+          {choosable.length > 0 && (
             <p className="review__bulk">
               <button type="button" className="btn btn--quiet" onClick={() => onChange({ suggestions, selected: new Set(suggestions.map((s) => s.id)) })}>
                 Select all
               </button>
-              <button type="button" className="btn btn--quiet" onClick={() => onChange({ suggestions, selected: new Set() })}>
+              <button type="button" className="btn btn--quiet" onClick={() => onChange({ suggestions, selected: keepHeld(new Set()) })}>
                 Select none
               </button>
             </p>
@@ -194,6 +223,17 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
               <div className="review__text">
                 {segmentPage(page, suggestions, selected).map((seg, i) => {
                   if (!seg.suggestionId) return <span key={i}>{seg.text}</span>;
+                  if (seg.held) {
+                    return view === "sent" ? (
+                      <span key={i} className="held">
+                        {seg.label}
+                      </span>
+                    ) : (
+                      <span key={i} className="held held--found" title="Another language, so it is not sent">
+                        {seg.text}
+                      </span>
+                    );
+                  }
                   if (view === "sent") {
                     return seg.selected ? (
                       <span key={i} className="redacted">

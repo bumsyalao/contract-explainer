@@ -4,6 +4,7 @@ import { useRef, useState, type FormEvent } from "react";
 import type { AnalyzeResponse, AskResponse, SampleResponse } from "@/lib/api/types";
 import { MAX_QUESTION_CHARS } from "@/lib/qa/limits";
 import { redactQuestion, type LabelEntry } from "@/lib/redact/redact";
+import { isOnlyForeign } from "@/lib/safety/foreign-text";
 import { isVerdictQuestion, VERDICT_DECLINE_MESSAGE } from "@/lib/qa/verdict";
 import { askQuestion, ApiClientError } from "@/lib/ui/client";
 import type { Selection } from "@/lib/ui/highlight";
@@ -54,6 +55,15 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
     if (!question || busy) return;
     const id = nextId.current++;
     setText("");
+
+    // Only English is analysed, so a question wholly in another language is not sent at all.
+    if (isOnlyForeign(question)) {
+      setItems((prev) => [
+        { id, question: "(question not in English)", state: { kind: "error", message: "Please ask your question in English. Text in other languages is not sent." } },
+        ...prev,
+      ]);
+      return;
+    }
 
     // A request for a verdict on the whole contract is declined here at once, with no request.
     // The server declines it too, since it never trusts the browser.

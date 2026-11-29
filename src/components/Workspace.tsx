@@ -16,7 +16,7 @@ type Props = {
   saved: SampleResponse["qa"] | null;
   liveEnabled: boolean;
   /** What was redacted on this device before analysis. The originals never left the browser. */
-  redaction: { labels: LabelEntry[]; replaced: number } | null;
+  redaction: { labels: LabelEntry[]; replaced: number; held: number } | null;
 };
 
 const identity = (text: string) => text;
@@ -36,15 +36,28 @@ export function Workspace({ data, saved, liveEnabled, redaction }: Props) {
     <RevealProvider value={reveal}>
       <main className="workspace">
         <section className="pane pane--findings" id="findings" aria-label="Findings">
-          {redaction && redaction.replaced > 0 && (
+          {redaction && (redaction.replaced > 0 || redaction.held > 0) && (
             <div className="redactbar" role="status">
-              <p className="redactbar__text">
-                {redaction.replaced} {redaction.replaced === 1 ? "place was" : "places were"} redacted on your device before analysis. The AI
-                never saw the originals.
-              </p>
-              <button type="button" className="btn btn--quiet" aria-pressed={revealed} onClick={() => setRevealed((r) => !r)}>
-                {revealed ? "Hide original details" : "Show original details"}
-              </button>
+              <div className="redactbar__text">
+                {redaction.replaced > 0 && (
+                  <p>
+                    {redaction.replaced} {redaction.replaced === 1 ? "place was" : "places were"} redacted on your device before analysis. The AI
+                    never saw the originals.
+                  </p>
+                )}
+                {redaction.held > 0 && (
+                  <p>
+                    Only the English text was analysed. {redaction.held} {redaction.held === 1 ? "passage" : "passages"} in another language{" "}
+                    {redaction.held === 1 ? "was" : "were"} not sent. If the contract says another language version prevails, this analysis may
+                    not match it.
+                  </p>
+                )}
+              </div>
+              {redaction.replaced > 0 && (
+                <button type="button" className="btn btn--quiet" aria-pressed={revealed} onClick={() => setRevealed((r) => !r)}>
+                  {revealed ? "Hide original details" : "Show original details"}
+                </button>
+              )}
             </div>
           )}
           <Findings data={data} saved={saved} liveEnabled={liveEnabled} labels={labels} activeKey={active?.key ?? null} onShow={show} />

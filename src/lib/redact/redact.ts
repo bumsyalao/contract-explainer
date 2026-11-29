@@ -8,8 +8,12 @@
  *   redactQuestion(question, labels)    the same replacements for a question the person types
  *
  * It does NOT find every name or address. The review screen says so.
+ *
+ * Text in another script is different: it cannot be redacted reliably, so it is never sent. It is
+ * always replaced by a placeholder, and the person cannot untick it.
  */
 import type { Page } from "@/lib/pdf/extract";
+import { findForeignRuns, FOREIGN_PLACEHOLDER, holdBackForeign } from "@/lib/safety/foreign-text";
 import { detectOnPage, resolveOverlaps } from "./detectors";
 import { findPartyNames } from "./parties";
 import { findAll } from "./terms";
@@ -47,6 +51,10 @@ type Placed = { page: number; start: number; end: number; suggestion: Suggestion
 
 const PARTY_PRIORITY = 98;
 const CUSTOM_PRIORITY = 100;
+const FOREIGN_PRIORITY = 110;
+
+/** Text in another language is always replaced, whatever the person has ticked. */
+const isHeld = (s: Suggestion) => s.kind === "FOREIGN";
 
 // ------------------------------------------------------------------------------------------ detect
 
@@ -58,6 +66,10 @@ export function detect(pages: Page[]): Suggestion[] {
 
   for (const p of pages) {
     for (const s of detectOnPage(p.text)) push({ ...s, page: p.page, source: "detected" });
+    // Non-English text outranks everything: it is held back, not redacted.
+    for (const r of findForeignRuns(p.text)) {
+      push({ page: p.page, ...r, kind: "FOREIGN", priority: FOREIGN_PRIORITY, confidence: "high", reason: "Not English, so it is not sent", source: "held" });
+    }
   }
 
   // Names the contract gives itself, replaced everywhere they appear (signature lines too).
@@ -84,13 +96,14 @@ export function detect(pages: Page[]): Suggestion[] {
   for (const p of pages) {
     for (const s of resolveOverlaps(byPage.get(p.page) ?? [])) {
       const value = p.text.slice(s.start, s.end);
-      const key = `${s.kind}|${normKey(s.kind, value)}`;
+      // All text in other languages is one entry, however many passages there are.
+      const key = s.kind === "FOREIGN" ? "FOREIGN" : `${s.kind}|${normKey(s.kind, value)}`;
       let g = groups.get(key);
       if (!g) {
         g = {
-          id: `d${ordered.length + 1}`,
+          id: s.kind === "FOREIGN" ? "foreign" : `d${ordered.length + 1}`,
           kind: s.kind,
-          value,
+          value: s.kind === "FOREIGN" ? "Text in another language" : value,
           occurrences: [],
           source: s.source,
           confidence: s.confidence,
@@ -148,6 +161,10 @@ function assignLabels(placed: Placed[]): Map<string, string> {
   const counters = new Map<Kind, number>();
   for (const p of placed) {
     if (labels.has(p.suggestion.id)) continue;
+    if (isHeld(p.suggestion)) {
+      labels.set(p.suggestion.id, FOREIGN_PLACEHOLDER); // one placeholder for all of it, never numbered
+      continue;
+    }
     const n = (counters.get(p.suggestion.kind) ?? 0) + 1;
     counters.set(p.suggestion.kind, n);
     labels.set(p.suggestion.id, `[${p.suggestion.kind}_${n}]`);
@@ -160,13 +177,15 @@ function assignLabels(placed: Placed[]): Map<string, string> {
 export type Redacted = {
   pages: Page[];
   labels: LabelEntry[];
-  /** How many places were replaced. */
+  /** How many places with personal details were replaced. */
   replaced: number;
+  /** How many passages in other languages were held back. They are always held back. */
+  held: number;
 };
 
 /** Replace every selected detail with its label. The original pages are not changed. */
 export function applyRedactions(pages: Page[], suggestions: Suggestion[], selectedIds: ReadonlySet<string>): Redacted {
-  const placed = placementsOf(suggestions, (s) => selectedIds.has(s.id));
+  const placed = placementsOf(suggestions, (s) => selectedIds.has(s.id) || isHeld(s));
   const labelOf = assignLabels(placed);
 
   const out = pages.map((page) => {
@@ -180,12 +199,14 @@ export function applyRedactions(pages: Page[], suggestions: Suggestion[], select
 
   const entries = new Map<string, LabelEntry>();
   for (const p of placed) {
+    if (isHeld(p.suggestion)) continue; // not a detail to look up later: the original is never sent
     const label = labelOf.get(p.suggestion.id)!;
     const e = entries.get(label) ?? { label, original: p.suggestion.value, kind: p.suggestion.kind, key: normKey(p.suggestion.kind, p.suggestion.value), count: 0 };
     e.count++;
     entries.set(label, e);
   }
-  return { pages: out, labels: [...entries.values()], replaced: placed.length };
+  const heldCount = placed.filter((p) => isHeld(p.suggestion)).length;
+  return { pages: out, labels: [...entries.values()], replaced: placed.length - heldCount, held: heldCount };
 }
 
 // ------------------------------------------------------------------------------------------ preview
@@ -198,18 +219,21 @@ export type Segment = {
   selected?: boolean;
   /** The label it becomes, when selected. */
   label?: string;
+  /** True for text in another language, which is always held back. */
+  held?: boolean;
 };
 
 /** Cut one page into pieces so the review screen can show found details, kept or replaced. */
 export function segmentPage(page: Page, suggestions: Suggestion[], selectedIds: ReadonlySet<string>): Segment[] {
   const all = placementsOf(suggestions, () => true).filter((p) => p.page === page.page);
-  const labelOf = assignLabels(placementsOf(suggestions, (s) => selectedIds.has(s.id)));
+  const labelOf = assignLabels(placementsOf(suggestions, (s) => selectedIds.has(s.id) || isHeld(s)));
   const out: Segment[] = [];
   let cursor = 0;
   for (const p of all) {
     if (p.start > cursor) out.push({ text: page.text.slice(cursor, p.start) });
-    const selected = selectedIds.has(p.suggestion.id);
-    out.push({ text: page.text.slice(p.start, p.end), suggestionId: p.suggestion.id, selected, label: selected ? labelOf.get(p.suggestion.id) : undefined });
+    const held = isHeld(p.suggestion);
+    const selected = held || selectedIds.has(p.suggestion.id);
+    out.push({ text: page.text.slice(p.start, p.end), suggestionId: p.suggestion.id, selected, label: selected ? labelOf.get(p.suggestion.id) : undefined, held });
     cursor = p.end;
   }
   if (cursor < page.text.length) out.push({ text: page.text.slice(cursor) });
@@ -223,7 +247,9 @@ export function segmentPage(page: Page, suggestions: Suggestion[], selectedIds: 
  * contract does not slip out in a question. Anything else that looks personal (an email, a phone
  * number) is replaced too, with an unnumbered label such as [EMAIL].
  */
-export function redactQuestion(question: string, labels: LabelEntry[]): { text: string; changed: boolean } {
+export function redactQuestion(typed: string, labels: LabelEntry[]): { text: string; changed: boolean } {
+  // Text in another language is held back from a question just as it is from the contract.
+  const question = holdBackForeign(typed).text;
   type Hit = { start: number; end: number; label: string; priority: number };
   const hits: Hit[] = [];
 
@@ -240,5 +266,5 @@ export function redactQuestion(question: string, labels: LabelEntry[]): { text: 
   const kept = resolveOverlaps(hits).sort((a, b) => b.start - a.start);
   let text = question;
   for (const h of kept) text = text.slice(0, h.start) + h.label + text.slice(h.end);
-  return { text, changed: text !== question };
+  return { text, changed: text !== typed };
 }

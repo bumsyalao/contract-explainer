@@ -23,7 +23,7 @@ type Phase =
       /** Saved answers for the sample, so suggested questions need no live call. */
       saved: SampleResponse["qa"] | null;
       /** What was redacted before analysis. The originals stay in this browser. */
-      redaction: { labels: LabelEntry[]; replaced: number } | null;
+      redaction: { labels: LabelEntry[]; replaced: number; held: number } | null;
     };
 
 /** The work in progress on the review screen. Kept here so a failed analysis does not lose it. */
@@ -75,7 +75,7 @@ export function App({ liveEnabled }: { liveEnabled: boolean }) {
       if (id !== latest.current) return;
       // The original text is no longer needed. Only the label map is kept, for optional reading.
       setReview(null);
-      setPhase({ kind: "ready", data, name, saved: null, redaction: { labels: redacted.labels, replaced: redacted.replaced } });
+      setPhase({ kind: "ready", data, name, saved: null, redaction: { labels: redacted.labels, replaced: redacted.replaced, held: redacted.held } });
     } catch (err) {
       if (id !== latest.current) return;
       setPhase({ kind: "review", error: err instanceof ApiClientError ? err.message : "Something went wrong. Please try again." });
