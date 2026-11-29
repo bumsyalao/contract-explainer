@@ -332,8 +332,9 @@ are "decided, not built yet".
     the person believes it was redacted.
   - It also breaks the explainer: a model quote in correct Arabic can never match the reversed source,
     so Arabic flags would always be dropped, and Arabic clause numbers are not recognised.
-  - Separate gaps with Latin digits: the Emirates ID (`784-1985-1234567-1`), Arabic-Indic digits in
-    phone numbers and IDs, and PO box addresses are not detected.
+  - Separate gaps with Latin digits: the Emirates ID number (it starts with 784, then a year, then
+    more digits in groups), Arabic-Indic digits in phone numbers and IDs, and PO box addresses are
+    not detected.
 - Status: built, with the Arabic gap above open.
 
 ## Future enhancements
