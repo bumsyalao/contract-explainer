@@ -73,7 +73,7 @@ async function checkPdfs() {
   const pdfs = tracked.filter((f) => f.toLowerCase().endsWith(".pdf"));
   const problems: string[] = [];
   for (const f of pdfs) {
-    if (!/^(public\/samples|evals\/contracts)\//.test(f)) {
+    if (!/^(public\/samples|evals\/contracts|evals\/heldout)\//.test(f)) {
       problems.push(`${f}: not in an expected folder`);
       continue;
     }

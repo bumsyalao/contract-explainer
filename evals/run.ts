@@ -5,6 +5,7 @@
  *
  *   npx tsx evals/run.ts --provider groq-large
  *   npx tsx evals/run.ts --provider groq-small --only freelance-heavy,lease-clean
+ *   npx tsx evals/run.ts --provider groq-large --set heldout   (the held-out contracts)
  *   options: --force (redo everything), --retry-failed, --pace-analyze 60, --pace-qa 30
  *
  * Raw results go to evals/results/raw/ (git-ignored). Score them with evals/report.ts.
@@ -32,6 +33,8 @@ if (!provider) {
   process.exit(1);
 }
 const only = opt("only")?.split(",");
+// "heldout" is the second, harder set (evals/heldout). Default is the original 10.
+const set = opt("set") === "heldout" ? "heldout" : "contracts";
 const paceAnalyze = Number(opt("pace-analyze") ?? 60) * 1000;
 const paceQa = Number(opt("pace-qa") ?? 30) * 1000;
 
@@ -46,9 +49,9 @@ const log = (msg: string) => console.log(`[${provider}] ${msg}`);
 
 async function main() {
   const p = createProvider(provider!, await envWithModelDefaults());
-  const dir = path.join(process.cwd(), "evals/contracts");
+  const dir = path.join(process.cwd(), set === "heldout" ? "evals/heldout" : "evals/contracts");
   const labels: Labels[] = JSON.parse(await readFile(path.join(dir, "labels.json"), "utf8"));
-  const outDir = path.join(process.cwd(), "evals/results/raw", provider!);
+  const outDir = path.join(process.cwd(), "evals/results", set === "heldout" ? "raw-heldout" : "raw", provider!);
   await mkdir(outDir, { recursive: true });
   log(`model ${p.model}`);
 

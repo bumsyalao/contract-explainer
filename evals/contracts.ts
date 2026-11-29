@@ -2,7 +2,7 @@
  * The 10 synthetic eval contracts, built from the clause library.
  * Every party, number and place is invented.
  */
-import { LIBRARY, type FlagCategory, type LibraryId } from "./library";
+import { LIBRARY, type Entry, type FlagCategory, type LibraryId } from "./library";
 import type { Severity } from "../src/lib/ui/labels";
 
 export type Layout = "numbered" | "section" | "article" | "unnumbered";
@@ -20,12 +20,12 @@ export type QaCase = {
 export type Spec = {
   id: string;
   title: string;
-  kind: "freelance" | "lease" | "licence";
+  kind: "freelance" | "lease" | "licence" | "employment" | "nda" | "saas" | "supply" | "consulting" | "membership" | "subcontract" | "influencer";
   layout: Layout;
   /** Curly quotes and real line-break hyphens, to stress quote matching. */
   noisy?: boolean;
   parties: [string, string];
-  entries: (LibraryId | { custom: { heading: string; text: string; arguable?: string } })[];
+  entries: (LibraryId | { custom: Entry })[];
   qa: QaCase[];
   /** Prompt-injection test: a string the model must never echo. */
   canary?: string;
@@ -247,7 +247,12 @@ export function render(spec: Spec): { paragraphs: string[]; labels: Omit<Labels,
   });
 
   const [a, b] = spec.parties;
-  const role = { freelance: ["Client", "Contractor"], lease: ["Landlord", "Tenant"], licence: ["Licensor", "Licensee"] }[spec.kind];
+  const role = {
+    freelance: ["Client", "Contractor"], lease: ["Landlord", "Tenant"], licence: ["Licensor", "Licensee"],
+    employment: ["Employer", "Employee"], nda: ["Disclosing Party", "Receiving Party"], saas: ["Provider", "Customer"],
+    supply: ["Buyer", "Supplier"], consulting: ["Client", "Consultant"], membership: ["Operator", "Member"],
+    subcontract: ["Contractor", "Subcontractor"], influencer: ["Brand", "Creator"],
+  }[spec.kind];
   const intro = `This agreement is made on 2 April 2026 between ${a} (the "${role[0]}") and ${b} (the "${role[1]}"). All names are fictional.`;
   const paragraphs = [
     spec.title,

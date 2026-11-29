@@ -1,7 +1,7 @@
 /**
  * Scores saved runs and writes evals/results/summary.json and RESULTS.md.
  * No network. Run after evals/run.ts.
- *   npx tsx evals/report.ts
+ *   npx tsx evals/report.ts [--set heldout]
  */
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -11,10 +11,12 @@ import type { RunRecord } from "./types";
 
 const ORDER = ["groq-large", "groq-small", "groq-compare"];
 
+const heldout = process.argv.includes("--set") && process.argv[process.argv.indexOf("--set") + 1] === "heldout";
+
 async function main() {
   const root = process.cwd();
-  const labels: Labels[] = JSON.parse(await readFile(path.join(root, "evals/contracts/labels.json"), "utf8"));
-  const rawDir = path.join(root, "evals/results/raw");
+  const labels: Labels[] = JSON.parse(await readFile(path.join(root, heldout ? "evals/heldout/labels.json" : "evals/contracts/labels.json"), "utf8"));
+  const rawDir = path.join(root, "evals/results", heldout ? "raw-heldout" : "raw");
   const providers = (await readdir(rawDir)).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
 
   const summaries: ModelSummary[] = [];
@@ -53,8 +55,8 @@ async function main() {
   ].join("\n");
 
   const md = `${renderTable(summaries)}\n\n${perTable}\n`;
-  await writeFile(path.join(root, "evals/results/RESULTS.md"), md);
-  await writeFile(path.join(root, "evals/results/summary.json"), JSON.stringify({ summaries, perContract }, null, 2) + "\n");
+  await writeFile(path.join(root, "evals/results", heldout ? "RESULTS-heldout.md" : "RESULTS.md"), md);
+  await writeFile(path.join(root, "evals/results", heldout ? "summary-heldout.json" : "summary.json"), JSON.stringify({ summaries, perContract }, null, 2) + "\n");
   console.log(md);
 }
 

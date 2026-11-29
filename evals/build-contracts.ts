@@ -6,13 +6,13 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { buildPdf } from "../scripts/make-sample-pdf";
-import { paginate, render, SPECS, type Labels } from "./contracts";
+import { paginate, render, type Labels, type Spec } from "./contracts";
 
-async function main() {
-  const dir = path.join(process.cwd(), "evals/contracts");
+export async function build(specs: Spec[], folder: string) {
+  const dir = path.join(process.cwd(), folder);
   await mkdir(dir, { recursive: true });
   const all: Labels[] = [];
-  for (const spec of SPECS) {
+  for (const spec of specs) {
     const { paragraphs, labels } = render(spec);
     const pages = paginate(paragraphs);
     const bytes = await buildPdf(pages, { hyphenate: spec.noisy });
@@ -25,4 +25,6 @@ async function main() {
   console.log(`wrote ${all.length} contracts and labels.json`);
 }
 
-main();
+if (process.argv[1]?.endsWith("build-contracts.ts")) {
+  import("./contracts").then(({ SPECS }) => build(SPECS, "evals/contracts"));
+}
