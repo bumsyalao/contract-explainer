@@ -176,10 +176,13 @@ a later run with the retry fix in place.
   run locally do not fit on my machine, so even redacted text goes to a hosted AI service.
   The redaction tool helps, but it cannot find every name or address, so the hosted demo is
   still for made-up contracts only.
-- **Arabic.** Contracts with Arabic text are not supported yet. In my test the text came out of the
-  PDF garbled (reversed, in shaped letter forms), the redaction tool could not find or match Arabic
-  names, and the explainer could not read it. The Emirates ID number format is not detected either.
-  Do not rely on this app to redact or explain an Arabic or bilingual contract.
+- **Other languages.** Only the English text is analysed. I am in the UAE, and my contracts carry an
+  Arabic translation, so text in Arabic or any other non-Latin script (Chinese, Cyrillic, Hindi and so on)
+  is held back in the browser and never sent. In my test the extracted Arabic came out reversed and
+  garbled, so I could not redact it safely. Two limits: languages written in Latin letters (French,
+  Spanish) are not detected and are sent like English, and if a contract says the other language
+  version prevails, the analysis may not match what governs. The Emirates ID number format is not
+  detected by the redaction tool either.
 - **Old browsers.** Reading the PDF on your device needs a recent browser (Chrome, Edge,
   Firefox, or Safari 18.4 or newer). Older ones get a clear message.
 - **Being right.** Quotes are verified. Summaries and explanations are written by the model

@@ -323,19 +323,37 @@ are "decided, not built yet".
   - A convenience not built: select text in the preview to redact it. Today you type it in.
   - `LIVE_ANALYSIS` is read when the site is built, so changing it needs a redeploy. The route reads
     it at runtime, so an out-of-sync local run could show the page enabled while the route refuses.
-- Arabic and UAE contracts are NOT supported, which the owner (based in the UAE) hit first. Tested on
-  one made-up bilingual PDF printed from a browser, so other PDF producers may behave differently:
-  - Extraction returns shaped glyph forms in reversed visual order (`عقد خدمات مستقل` arrives as
-    `ﻞﻘﺘﺴﻣ تﺎﻣﺪﺧ ﺪﻘﻋ`). Names, addresses and labels in Arabic are therefore not found by the detectors.
-  - Typing an Arabic name into the tool finds nothing, so manual redaction does not work either.
-  - Arabic text is still sent to the model, garbled, so an Arabic name may leave the device even though
-    the person believes it was redacted.
-  - It also breaks the explainer: a model quote in correct Arabic can never match the reversed source,
-    so Arabic flags would always be dropped, and Arabic clause numbers are not recognised.
-  - Separate gaps with Latin digits: the Emirates ID number (it starts with 784, then a year, then
-    more digits in groups), Arabic-Indic digits in phone numbers and IDs, and PO box addresses are
-    not detected.
-- Status: built, with the Arabic gap above open.
+- Arabic was the first gap the owner (based in the UAE) hit. Tested on one made-up bilingual PDF
+  printed from a browser, so other PDF producers may behave differently. Findings, now handled by D15:
+  - Extraction returns shaped glyph forms in reversed visual order, so Arabic names, addresses and
+    labels are not found by the detectors, and typing an Arabic name into the tool finds nothing.
+  - A model quote in correct Arabic can never match the reversed source, so Arabic flags would always
+    be dropped.
+  - Still open and separate: the Emirates ID number (784, a year, then more digits) and PO box addresses
+    are not detected.
+- Status: built. The Arabic gap is closed by holding the text back (D15).
+
+## D15. Only English text is analysed
+
+- Problem: Arabic text cannot be redacted (D14) and cannot be quoted back reliably, yet it would still
+  be sent to the model.
+- Options: (a) warn only, (b) hold Arabic back, (c) support Arabic properly (right-to-left extraction,
+  Arabic detectors, bilingual eval set). The owner chose (b), then widened it: in their contracts the
+  Arabic is a translation of the English, so only English is analysed and any non-Latin script is held back.
+- What it does: `src/lib/safety/foreign-text.ts` finds runs of text in Arabic, Hebrew, Cyrillic, Greek
+  (two letters or more, so a lone symbol such as a 50 ohm part is kept), Chinese, Japanese, Korean,
+  Indic, Southeast Asian, Armenian, Georgian and Ethiopic scripts. Runs are replaced by
+  `[non-English text not sent]` in the browser, in the server again (`maskForModel`, so a custom client
+  cannot bypass it), and in typed questions. The review screen says so and the person cannot untick it.
+  A question that is entirely in another language is refused with a clear message.
+- Side effects: instructions planted in a non-Latin script are neutralised too. Stray combining marks
+  that extraction leaves on their own are absorbed (an end-to-end check caught one).
+- Not covered: Latin-script languages (French, Spanish, Turkish) are NOT detected and are sent as
+  normal text. If the contract says the other language version prevails, the analysis may not match
+  what governs. Both are stated in the interface and README.
+- Evals were not rerun: the only prompt change is one sentence about the placeholder.
+- Tested: unit tests, a real bilingual PDF, and a live browser run (27 checks: nothing Arabic in any
+  request, English clauses still analysed, an all-Arabic question refused and not sent).
 
 ## Future enhancements
 - Scanned PDFs through OCR.
