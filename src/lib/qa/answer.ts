@@ -3,7 +3,8 @@ import { normalizeClauseId } from "@/lib/analysis/clause-id";
 import { DocumentTooLongError, MAX_DOCUMENT_TOKENS } from "@/lib/analysis/analyze";
 import { estimateTokens, renderDocument } from "@/lib/analysis/prompts";
 import type { LlmProvider } from "@/lib/llm/types";
-import { guardClauses } from "@/lib/safety/ai-directed";
+import { holdBackForeign, isOnlyForeign } from "@/lib/safety/foreign-text";
+import { maskForModel } from "@/lib/safety/mask";
 import type { Clause } from "@/lib/segment/segment";
 import { normalizeQuote } from "@/lib/verify/normalize";
 import { ClauseIndex } from "@/lib/verify/clause-index";
@@ -49,6 +50,11 @@ export function validateQuestion(raw: string): string {
   if (q.length > MAX_QUESTION_CHARS) {
     throw new QuestionError(`Please keep the question under ${MAX_QUESTION_CHARS} characters.`);
   }
+  // Only English is analysed, so a question wholly in another language has nothing to ask. This runs
+  // before any model is made, so it needs no key and no quota.
+  if (isOnlyForeign(q)) {
+    throw new QuestionError("Please ask your question in English. Text in other languages is not sent.");
+  }
   return q;
 }
 
@@ -62,15 +68,19 @@ export async function answerQuestion(
   clauses: Clause[],
   rawQuestion: string,
 ): Promise<QaResult> {
-  const question = validateQuestion(rawQuestion);
+  const typed = validateQuestion(rawQuestion);
+
+  // Any foreign text inside a question is held back like it is in the contract. (A question wholly
+  // in another language is refused earlier, in validateQuestion.)
+  const question = holdBackForeign(typed).text;
 
   // A request for a verdict on the whole contract is declined before any model call. The app
   // never gives legal advice, and it is the one question a planted sentence could answer.
-  if (isVerdictQuestion(question)) return { status: "declined", reason: "overall_verdict", stats: null };
+  if (isVerdictQuestion(typed)) return { status: "declined", reason: "overall_verdict", stats: null };
 
   // The clauses may come from the browser, so we never trust them: the model only sees a
   // copy with AI-directed text replaced by a placeholder.
-  const { masked } = guardClauses(clauses);
+  const masked = maskForModel(clauses);
 
   // The document is the big part of the prompt, so budget on it alone.
   const estimated = estimateTokens(renderDocument(masked, "x"));

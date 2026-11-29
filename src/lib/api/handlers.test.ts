@@ -179,6 +179,19 @@ describe("handleAnalyzeText (the path the browser uses, after redacting on the p
     expect((await bodyOf(res)).aiDirectedText).toEqual([]);
   });
 
+  it("holds back text in other languages, even when the browser sends it", async () => {
+    const withArabic = pages.map((p, i) => (i === 0 ? { ...p, text: `${p.text}\n\u0639\u0642\u062F \u062E\u062F\u0645\u0627\u062A \u0645\u0633\u062A\u0642\u0644` } : p));
+    const seen: string[] = [];
+    const provider = new MockProvider((req: GenerateRequest) => {
+      seen.push(req.prompt);
+      return req.system === KEY_TERMS_SYSTEM ? { document_type: "freelance_agreement", summary: "s", parties: [], key_terms: [] } : { flags: [] };
+    });
+    const res = await handleAnalyzeText(textRequest({ pages: withArabic }), () => provider);
+    expect(res.status).toBe(200);
+    expect(seen).toHaveLength(2);
+    for (const p of seen) expect(/[\u0600-\u06FF]/.test(p)).toBe(false);
+  });
+
   it("hides upstream error text and configuration problems", async () => {
     const broken = new MockProvider(() => { throw new ProviderError("echo Northwind Digital Ltd", 500); });
     const res = await handleAnalyzeText(textRequest({ pages }), () => broken);
@@ -246,6 +259,16 @@ describe("handleAsk", () => {
     });
     expect(res.status).toBe(200);
     expect(await bodyOf(res)).toEqual({ status: "declined", reason: "overall_verdict" });
+  });
+
+  it("asks for an English question when the question is wholly in another language, without making a model", async () => {
+    let created = 0;
+    const res = await handleAsk(askRequest({ question: "\u0647\u0644 \u062A\u0648\u062C\u062F \u063A\u0631\u0627\u0645\u0629\u061F", clauses }), () => {
+      created++;
+      return qaProvider();
+    });
+    expect([res.status, (await bodyOf(res)).error.code]).toEqual([400, "BAD_QUESTION"]);
+    expect(created).toBe(0);
   });
 
   it("still sends a factual question such as 'is there a late fee?' to the model", async () => {

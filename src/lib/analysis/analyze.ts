@@ -1,5 +1,5 @@
 import type { LlmProvider } from "@/lib/llm/types";
-import { guardClauses } from "@/lib/safety/ai-directed";
+import { maskForModel } from "@/lib/safety/mask";
 import type { Clause } from "@/lib/segment/segment";
 import { callAndParse, type CallStats } from "./call";
 import { normalizeClauseId } from "./clause-id";
@@ -44,9 +44,9 @@ export type RawAnalysis = {
  * verified: run the verifier before showing anything to a user.
  */
 export async function analyze(provider: LlmProvider, clauses: Clause[]): Promise<RawAnalysis> {
-  // The model reads a copy with AI-directed text replaced by a placeholder. Callers keep
-  // verifying against the original clauses, so nothing planted can be cited.
-  const prompt = renderDocument(guardClauses(clauses).masked);
+  // The model reads a copy with AI-directed text and non-English text replaced by placeholders.
+  // Callers keep verifying against the original clauses, so nothing planted can be cited.
+  const prompt = renderDocument(maskForModel(clauses));
   const estimated = estimateTokens(prompt);
   if (estimated > MAX_DOCUMENT_TOKENS) throw new DocumentTooLongError(estimated);
 

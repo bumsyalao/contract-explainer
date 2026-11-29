@@ -6,6 +6,7 @@ import { segment } from "@/lib/segment/segment";
 import { checkStrictSchema } from "@/lib/llm/strict-schema";
 import { MockProvider } from "@/lib/llm/mock";
 import { AI_TEXT_PLACEHOLDER } from "@/lib/safety/ai-directed";
+import { FOREIGN_PLACEHOLDER } from "@/lib/safety/foreign-text";
 import { analyze, DocumentTooLongError, InvalidModelOutputError, MAX_DOCUMENT_TOKENS } from "./analyze";
 import { KEY_TERMS_SYSTEM, renderDocument, RISK_FLAGS_SYSTEM } from "./prompts";
 import { KeyTermsSchema, RiskFlagsSchema, toProviderSchema } from "./schemas";
@@ -145,6 +146,19 @@ describe("analyze", () => {
     await analyze(mock, clauses);
     expect(mock.calls[0].prompt).not.toContain(AI_TEXT_PLACEHOLDER);
     expect(mock.calls[0].prompt).toContain("[clause 2 | page 1]");
+  });
+
+  it("never sends text in another language to the model, and tells it what the placeholder means", async () => {
+    const clauses = await sampleClauses();
+    clauses[2] = { ...clauses[2], text: "2. TERM. This Agreement renews automatically for 12 months. \u0639\u0642\u062F \u062E\u062F\u0645\u0627\u062A \u0645\u0633\u062A\u0642\u0644" };
+    const mock = new MockProvider((req) => (req.system === KEY_TERMS_SYSTEM ? goodKeyTerms : goodFlags));
+    await analyze(mock, clauses);
+    for (const call of mock.calls) {
+      expect(/[\u0600-\u06FF]/.test(call.prompt)).toBe(false);
+      expect(call.prompt).toContain(FOREIGN_PLACEHOLDER);
+      expect(call.prompt).toContain("This Agreement renews automatically for 12 months.");
+      expect(call.system).toContain(FOREIGN_PLACEHOLDER);
+    }
   });
 
   it("tells the model what the placeholder means", () => {

@@ -7,6 +7,7 @@ import { MockProvider } from "@/lib/llm/mock";
 import { extractPages, type Page } from "@/lib/pdf/extract";
 import { segment, type Clause } from "@/lib/segment/segment";
 import { AI_TEXT_PLACEHOLDER } from "@/lib/safety/ai-directed";
+import { FOREIGN_PLACEHOLDER } from "@/lib/safety/foreign-text";
 import { normalizeQuote } from "@/lib/verify/normalize";
 import { answerQuestion, QuestionError, validateQuestion } from "./answer";
 import { MAX_QUESTION_CHARS, QA_SYSTEM } from "./prompts";
@@ -107,6 +108,39 @@ describe("answerQuestion", () => {
 
   it("rejects model output that does not match the schema", async () => {
     await expect(answerQuestion(mockAnswer({ nope: 1 }), clauses, "q?")).rejects.toBeInstanceOf(InvalidModelOutputError);
+  });
+});
+
+describe("only English is analysed", () => {
+  const ARABIC_Q = "\u0647\u0644 \u062A\u0648\u062C\u062F \u063A\u0631\u0627\u0645\u0629 \u062A\u0623\u062E\u064A\u0631\u061F";
+  const withArabic = () => clauses.map((c, i) => (i === 3 ? { ...c, text: `${c.text} \u0639\u0642\u062F \u062E\u062F\u0645\u0627\u062A \u0645\u0633\u062A\u0642\u0644` } : c));
+
+  it("never shows the model text in another language that comes from the contract", async () => {
+    const mock = mockAnswer({ answerable: false, answer: "", citations: [] });
+    await answerQuestion(mock, withArabic(), "Is there a late fee?");
+    expect(/[\u0600-\u06FF]/.test(mock.calls[0].prompt)).toBe(false);
+    expect(mock.calls[0].prompt).toContain(FOREIGN_PLACEHOLDER);
+  });
+
+  it("or from the question itself", async () => {
+    const mock = mockAnswer({ answerable: false, answer: "", citations: [] });
+    await answerQuestion(mock, clauses, "What does \u0639\u0642\u062F mean here, and is there a late fee?");
+    expect(/[\u0600-\u06FF]/.test(mock.calls[0].prompt)).toBe(false);
+    expect(mock.calls[0].prompt).toContain("is there a late fee");
+  });
+
+  it("asks for an English question, without calling the model, when the question is wholly in another language", async () => {
+    const mock = mockAnswer({ answerable: false, answer: "", citations: [] });
+    const err = await answerQuestion(mock, clauses, ARABIC_Q).catch((e) => e);
+    expect(err).toBeInstanceOf(QuestionError);
+    expect(err.message).toContain("in English");
+    expect(mock.calls).toHaveLength(0);
+  });
+
+  it("still verifies citations against the original English clauses", async () => {
+    const mock = mockAnswer({ answerable: true, answer: "Yes.", citations: [{ clause_id: "8", quote: TERMINATION }] });
+    const r = await answerQuestion(mock, withArabic(), "Can the Client end it?");
+    expect(r.status).toBe("answered");
   });
 });
 
