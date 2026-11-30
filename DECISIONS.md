@@ -355,6 +355,41 @@ are "decided, not built yet".
 - Tested: unit tests, a real bilingual PDF, and a live browser run (27 checks: nothing Arabic in any
   request, English clauses still analysed, an all-Arabic question refused and not sent).
 
+## D16. A risk checklist and fuller key terms (stage 2)
+
+- Problem: on 8 new contracts written after tuning (the held-out set, evals/heldout.ts) the model found 36 of 40
+  planted risks and only 67% of the key facts. It missed quiet one-sided terms (pay that covers unlimited hours,
+  a short time limit for claims, insurance placed on one side, a buyer's right to cut prices), and it flagged a
+  fair auto-renewal.
+- Options: (a) a checklist in the prompt, (b) a third model call to audit the first result, (c) both. Chosen: (a).
+  It costs no extra request. (b) stays on the shelf unless the numbers say it is needed.
+- What changed (`src/lib/analysis/prompts.ts`): the risk prompt has a checklist per category that says what makes a
+  clause a problem, plus an explicit list of fair clauses not to flag (mutual caps with the usual exceptions, a
+  renewal with an easy way out, reasonable insurance for both sides). The key-terms prompt asks for every date,
+  money amount, period, cap, indemnity, insurance and dispute rule as its own term. Four key-term categories were
+  added (disputes, liability limit, indemnity, insurance).
+- Result, same model (`gpt-oss-120b`), one run each, before and after:
+
+| | Held-out, before | Held-out, after | First 10, before | First 10, after |
+|---|---|---|---|---|
+| Planted risks found | 36 of 40 | 40 of 40 | 37 of 38 | 37 of 38 |
+| False alarms | 1 | 0 | 2 | 1 |
+| Right category, among found | 83% | 85% | 95% | 86% |
+| Key facts found | 67% | 98% | 86% | 90% |
+| Tokens per contract | 6,891 | 8,427 | 6,809 | 8,229 |
+
+- Read this carefully:
+  - The held-out set is not clean any more. I read its misses before writing the checklist, and the checklist
+    names those kinds of clause in general words. The 40 of 40 is optimistic. The first 10 are the fairer
+    check that nothing got worse, and there risks found did not change.
+  - Category agreement fell on the first 10 (95% to 86%): the model now uses "other" and "one_sided_terms" more
+    where the answer key says liability or payment. These are judgement calls, but the drop is real. Not fixed yet.
+  - Prompts are about 20% bigger. The free tier allows 8,000 tokens a minute, so an analysis (two calls)
+    is now close to the limit. The pacing in the runner handles it; a busy demo may hit the limit sooner.
+  - One run per contract, and the model is not deterministic. Two failures in the rerun (one invalid JSON, one
+    unverified citation) went away on a retry, so differences of one risk are noise.
+  - The 20b and qwen models were not rerun, so RESULTS.md still shows them on the old prompt.
+
 ## Future enhancements
 - Scanned PDFs through OCR.
 - A labelled local mode (for example Ollama) for real documents, and better redaction.

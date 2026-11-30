@@ -167,6 +167,14 @@ and real contracts are messier. Six contracts and one question failed the first 
 rate limit or a one-off error from the service, and were run again, so a few results come from
 a later run with the retry fix in place.
 
+### After the stage 2 prompt changes
+
+I then wrote 8 more invented contracts with subtler risks, added a risk checklist and fuller key-term rules
+to the prompts, and ran `gpt-oss-120b` again. On the new 8 it went from 36 to 40 of 40 risks found and from 67%
+to 98% of key facts. On the first 10 it found the same number of risks (37 of 38) with one fewer false alarm and
+slightly more key facts, but it picked the right category less often (95% to 86%). The new 8 are not a clean test,
+because I read their misses while writing the checklist. Details and caveats are in DECISIONS.md (D16).
+
 ## What it cannot do (yet)
 
 - **Long documents.** The free AI tier allows about 8,000 tokens a minute, so I cap
