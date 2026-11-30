@@ -20,6 +20,10 @@ export const KEY_TERM_CATEGORIES = [
   "penalty",
   "deposit",
   "governing_law",
+  "dispute_resolution",
+  "liability_limit",
+  "indemnity",
+  "insurance",
   "other",
 ] as const;
 

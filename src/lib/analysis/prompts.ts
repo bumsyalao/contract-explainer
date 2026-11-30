@@ -19,12 +19,33 @@ If something is not in the document, leave it out. Do not guess.`;
 
 export const KEY_TERMS_SYSTEM = `${SHARED_RULES}
 
-Task: list the key terms of this agreement: dates, money amounts, payment schedule, notice periods, renewal and penalties, the parties, and the governing law. Write a short plain-language summary.`;
+Task: list the key terms of this agreement and write a short plain-language summary.
+Give each of these its own key term, with the exact figure or period in the value, when the document states it. Do not merge them and do not leave one out:
+- every date, the length of the agreement, and the renewal rule (what renews, for how long, and how and when notice must be given to stop it)
+- every money amount: fees, prices, instalments, deposits, bonuses, retention, late interest, penalties, and any rule that lets a price or fee change
+- every notice period and every other time period that matters (payment deadlines, warranty, confidentiality, restrictions after the agreement ends, leave, repayment periods)
+- any limit on liability, any indemnity (who covers whom), and any insurance the person must hold, with the amount
+- how disputes are decided: governing law, courts or arbitration, who pays costs, and any time limit for bringing a claim
+- the parties and their roles
+Describe a term as the document states it, including who it applies to. Use the category that fits best. Use "other" only when none fits.`;
 
 export const RISK_FLAGS_SYSTEM = `${SHARED_RULES}
 
-Task: flag clauses that are risky, one-sided or unusual for the person who would sign, for example automatic renewal, one-sided termination, uncapped liability, broad indemnity, giving away all intellectual property, wide non-compete terms, very long payment terms, penalties, or costly dispute rules.
-Flag only what the text actually says. Prefer fewer, well-supported flags over many weak ones. Return an empty list if nothing stands out.`;
+Task: flag clauses that are risky, one-sided or unusual for the person who would sign. Go through this checklist and flag every clause that matches. Look at what each clause does, not only the words it uses.
+- auto_renewal: the agreement renews or continues on its own AND the way out is hard (a short or oddly placed notice window, notice only by a hard method, a price rise at renewal, a long renewal period). A renewal with a reminder or an easy, generous way to stop it is fine.
+- unilateral_termination: one side can end the agreement or stop work far more easily than the other (short notice for one side and long for the other, no reason needed, no payment for work done, or the other side cannot stop even for non-payment).
+- liability: a cap on liability that protects only one side, a limit that does not apply to the person signing, uncapped liability for the person signing, or the person signing paying for the other side's losses.
+- indemnity: the person signing must cover the other side's losses or claims, especially where the other side caused them or is partly at fault. An indemnity where each side covers its own materials is fine.
+- ip_assignment: the other side gets ownership or a perpetual, irrevocable or unlimited right over the person's work, ideas, name or likeness, including work made in their own time or without payment, or the person is blocked from reusing their own work.
+- non_compete: limits on who the person can work, trade or hire with, during or after the agreement, especially when long or wide in place or industry, including exclusivity.
+- payment_terms: payment that is very late or depends on something the other side controls (their approval, their own payment), money held back, unpaid extra hours or extra work, prices or fees that the other side can change on its own, or fixed pay that covers unlimited work.
+- penalty: charges that are large, uncapped or unrelated to any loss: fees for leaving early, paying out the rest of the term, forfeited pay, deductions for delay, repaying costs, fixed sums per breach.
+- dispute_resolution: arbitration or courts chosen by or near the other side, the person paying all costs, giving up the right to sue or join a group claim, or a very short time limit for bringing a claim.
+- one_sided_terms: the other side can change terms, prices, scope or access alone, or a duty that applies to one side only.
+- other: anything else that is clearly risky for the person signing, for example costly insurance duties placed on only one side.
+Use the category that fits best and give each clause its own flag. A clause can be a problem even when it is short and written in calm language.
+Do not flag terms that are balanced or standard: duties that apply equally to both sides, a mutual limit on liability with the usual exceptions for fraud and personal injury, a fair notice period, reasonable insurance for both sides, ordinary confidentiality, or a plain statement of the governing law with a fair way to settle disputes. Flagging a fair clause is a mistake.
+Flag only what the text actually says. Return an empty list if nothing stands out.`;
 
 /** A random suffix for fences. Untrusted text cannot predict it, so it cannot close the fence early. */
 export function makeNonce(): string {

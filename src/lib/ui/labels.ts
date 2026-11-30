@@ -30,6 +30,10 @@ export const TERM_CATEGORY_LABELS: Record<TermCategory, string> = {
   penalty: "Penalties and fees",
   deposit: "Deposit",
   governing_law: "Governing law",
+  dispute_resolution: "Disputes",
+  liability_limit: "Limit on liability",
+  indemnity: "Indemnity",
+  insurance: "Insurance",
   other: "Other",
 };
 
