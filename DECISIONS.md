@@ -399,6 +399,41 @@ are "decided, not built yet".
   than I said, but every full run of one set costs about 80,000 tokens, so plan about two sets a day.
 - Parked: a version of the prompts about 24% shorter is on the branch `stage2-category-rules`. It is unmeasured.
 
+## D17. Rebrand to Unwafffle and a multi-tool shell
+
+- Problem: the app was one page for one tool. It is becoming a toolbox (explain a contract, redact personal
+  details, more later), sold under the name Unwafffle (unwafffle.com).
+- Options for structure: (a) keep one page and switch tools with state, (b) one route per tool with a shared layout and a
+  registry. Chosen: (b). Each tool has its own URL, title and share image, and a new tool is one registry entry plus one page.
+- What changed:
+  - `src/lib/tools/registry.ts` is the single list (id, name, one-line description, category, status, href, icon, badge, plan).
+    A test checks that every live tool has a page and that no coming-soon tool has one, so a half-built tool cannot be opened.
+  - The old `App` became `ContractTool` at `/tools/explain-contract`, with no change in behaviour. Reading a PDF and finding
+    personal details moved into one hook, `useDocumentReview`, shared with the new `RedactTool`. `FileDrop` and `ToolBar` are shared too.
+    `RedactionReview` takes a `mode`: "analyse" (sends redacted text on) or "standalone" (copy or download only).
+  - A shared header (wordmark, Tools menu) and footer sit in the root layout. The wordmark highlights the three f's, because the product is about exact words.
+  - Palette "Highlighter": ink navy on warm paper, the teal action colour, and the marker yellow as the brand accent. System fonts, so no
+    third-party requests and no layout shift.
+  - Favicon, app icon and share image are generated from the same mark. Metadata has a title template, Open Graph and Twitter tags.
+    The site address comes from `NEXT_PUBLIC_SITE_URL` and defaults to https://unwafffle.com.
+  - A copy-rules test scans components, pages and the registry for em dashes and for words that would sound like legal advice or a verdict.
+    Another test checks that the redaction tool's files import no API client and mention no `/api/` route.
+- Found while testing: Next 16 with Cache Components keeps the page you left hidden in the browser, with its state. For a document tool that
+  would keep the original text in memory after the person walks away, and bring an old document back when they return. Both tools now clear
+  themselves when the page is left (a layout-effect cleanup, the pattern in the Next docs). A browser test covers it.
+- The footer has no year in the copyright line on purpose. A server component that reads the date would stop being static under Cache Components.
+- Not done here: pricing, checkout, business and the legal pages (later stages). The footer links only to pages that exist.
+- Status: built and checked in a real browser at desktop and mobile widths.
+
+## D18. The redaction tool gives text, not a PDF
+
+- Problem: people will ask for a "redacted PDF".
+- Options: (a) draw black boxes over the text in the PDF, (b) produce plain text with the details replaced by labels, (c) rebuild the PDF without the text.
+- Chosen: (b) now. (a) is not redaction: the original text stays in the file under the box and can be copied or extracted. (c) is a real tool of its
+  own, because it has to remove the text from the file, not cover it. It is listed under future enhancements.
+- The tool makes no network requests with a document. The only request it can make is to load the made-up example PDF from its own site.
+- Status: built.
+
 ## Future enhancements
 - Scanned PDFs through OCR.
 - A labelled local mode (for example Ollama) for real documents, and better redaction.
@@ -411,3 +446,7 @@ are "decided, not built yet".
 - Subtle risks the models missed on the sample (an "independent contractor" clause
   where the client still controls hours and equipment).
 - Re-check model names and free-tier limits regularly: they change often.
+- A true redacted PDF export, where the text is removed from the file and not covered by boxes (see D18).
+- Accounts and payments, with a tiny store holding only an email, a credit balance and payment IDs, never document text.
+- Questions to ask before signing, and suggested wording. These need careful framing as information, not advice.
+- Compare two versions, key dates export, explain one clause, plain summary (all listed as coming soon).
