@@ -1,10 +1,19 @@
 import type { Metadata, Viewport } from "next";
+import { SiteFooter } from "@/components/shell/SiteFooter";
+import { SiteHeader } from "@/components/shell/SiteHeader";
 import "./globals.css";
 
+const TITLE = "Unwafffle: understand what you sign";
+const DESCRIPTION =
+  "Tools that explain documents in plain language. Every point is quoted from your document and checked against its exact words. Explains and flags. Not legal advice.";
+
 export const metadata: Metadata = {
-  title: "Contract Explainer",
-  description:
-    "Upload a contract and see its key terms and risky clauses in plain language, each with the exact quote and page it came from. Explains and flags. Not legal advice.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://unwafffle.com"),
+  title: { default: TITLE, template: "%s | Unwafffle" },
+  description: DESCRIPTION,
+  applicationName: "Unwafffle",
+  openGraph: { siteName: "Unwafffle", type: "website", title: TITLE, description: DESCRIPTION, locale: "en" },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
@@ -15,7 +24,13 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <div className="site">
+          <SiteHeader />
+          <div className="site__body">{children}</div>
+          <SiteFooter />
+        </div>
+      </body>
     </html>
   );
 }
