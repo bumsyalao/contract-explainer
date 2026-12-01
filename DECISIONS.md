@@ -462,6 +462,41 @@ are "decided, not built yet".
   layout shift 0. Colour contrast of every palette pair is at least 5.7 to 1.
 - Status: built.
 
+## D20. Plans, checkout screens and the payment seam (no payments yet)
+
+- Problem: the product will charge for analyses, through Stripe, later. The screens and the code seam should exist now so that
+  connecting Stripe is one new class, not a rewrite, and so that nothing on the site claims a payment is possible before it is.
+- What exists:
+  - `src/lib/billing/plans.ts`: the five plans in US dollars (Free $0 for 1 analysis, Single $6, 5-pack $19, Pro $12 a month for 15 a month,
+    Business by contact). Prices are whole cents. These are placeholders. Every price lives in this one file.
+  - `/pricing`: plan cards, a comparison table (a keyboard-focusable scroll region on small screens), and a six-question FAQ with native
+    disclosure elements. Refunds are a placeholder, "is this legal advice?" is answered no.
+  - `/checkout/[plan]`: an order summary and one button, "Continue to secure payment". There are no input fields on the page at all, which a test checks.
+    The card will be entered on the payment provider's own page. `/checkout/success` and `/checkout/cancelled` exist and are not indexed.
+  - `src/lib/billing/provider.ts`: the `BillingProvider` interface (`createCheckoutSession(planId)`, `getCreditBalance()`) and a
+    `NotConfiguredProvider` that answers "Payments open soon." `PAYMENTS_ENABLED` (default off, only the exact value "on" turns it on) picks the provider.
+    With payments "on" but no provider built, the answer is "no payment provider is set up yet". A mock provider exists for laptops and tests and is never
+    chosen in production, even if asked.
+  - Routes: `POST /api/checkout` (validates the plan, never forwards upstream error text, only ever sends the browser a path on this site or an https address)
+    and `GET /api/credits`.
+  - Out-of-credits paywall in the contract tool, and a credit slot in the header. Both appear only when payments are on and a balance is known.
+    An unknown balance never blocks anyone. With payments off (the default) the site behaves exactly as before.
+- Options for the seam: (a) call Stripe straight from the checkout page, (b) a provider interface with a not-configured default. Chosen: (b).
+  It keeps the screens honest today, makes the switch testable, and keeps Stripe's SDK out of everything else.
+- Known quirk: with Cache Components and partial prefetching, the first request to an unknown plan URL (for example `/checkout/gold`) returns status 200 with the
+  not-found page and a noindex tag, and later requests return 404. Real people never see it. A proxy could fix the status, but a proxy may not run on
+  Cloudflare Workers, so it is left alone for now.
+- Plan for accounts and Stripe (not built, no database, accounts or webhooks exist yet):
+  1. Sign-in by email link (magic link), with no passwords. Nothing else is asked.
+  2. A tiny store that holds only an email address, a credit balance and the payment provider's IDs. Never document text, never questions.
+  3. `StripeProvider` implements the interface. Stripe's hosted Checkout page takes the card, so card details never reach this site.
+  4. A signed webhook from Stripe adds credits. The success page itself never grants credits.
+  5. `/api/analyze-text` and `/api/ask` check the balance on the server, and take one credit per analysis.
+  6. "Questions for 7 days" on the Single plan needs an expiry the server can check. `/api/ask` is stateless today, so it will need a signed token.
+  7. The free plan's "1 analysis" cannot be enforced without an identity. Until accounts open, the pricing page says limits start then.
+- Open questions for the owner: the final prices and allowances, refund terms, whether tax is added at payment, and where the small store should live (it depends on the hosting move).
+- Status: built and checked in a real browser with payments off, and with payments on using the mock provider.
+
 ## Future enhancements
 - Scanned PDFs through OCR.
 - A labelled local mode (for example Ollama) for real documents, and better redaction.
