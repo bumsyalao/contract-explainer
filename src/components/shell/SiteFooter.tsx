@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COMPANY, DISCLAIMER, FOOTER_COLUMNS } from "@/lib/site";
 import { liveTools } from "@/lib/tools/registry";
 import { Wordmark } from "./Wordmark";
 
@@ -8,31 +9,30 @@ export function SiteFooter() {
       <div className="site-footer__inner">
         <div className="site-footer__about">
           <Wordmark />
-          <p>Unwafffle explains documents in plain language. It is not legal advice.</p>
+          <p>{DISCLAIMER}</p>
         </div>
-        <nav aria-label="Tools" className="site-footer__col">
-          <h2>Tools</h2>
-          <ul>
-            {liveTools().map((t) => (
-              <li key={t.id}>
-                <Link href={t.href}>{t.name}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Company" className="site-footer__col">
-          <h2>Company</h2>
-          <ul>
-            <li>
-              <Link href="/about">About</Link>
-            </li>
-            <li>
-              <Link href="/contact">Contact</Link>
-            </li>
-          </ul>
-        </nav>
+        {FOOTER_COLUMNS.map((col) => (
+          <nav key={col.title} aria-label={col.title} className="site-footer__col">
+            <h2>{col.title}</h2>
+            <ul>
+              {col.tools &&
+                liveTools().map((t) => (
+                  <li key={t.id}>
+                    <Link href={t.href}>{t.name}</Link>
+                  </li>
+                ))}
+              {col.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href}>{l.label}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
-      <p className="site-footer__legal">Unwafffle is a product of DarVista Tech Consultancy FZ-LLC. All rights reserved.</p>
+      <p className="site-footer__legal">
+        Unwafffle is a product of {COMPANY}. All rights reserved.
+      </p>
     </footer>
   );
 }
