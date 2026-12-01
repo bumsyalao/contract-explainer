@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { CATEGORIES, TOOLS, getTool, liveTools, toolsIn, usedCategories } from "./registry";
+import { CATEGORIES, TOOLS, filterTools, getTool, liveTools, toolsIn, usedCategories } from "./registry";
 
 const pageFor = (href: string) => path.join(process.cwd(), "src/app", href, "page.tsx");
 
@@ -47,5 +47,17 @@ describe("tool registry", () => {
     expect(getTool("redact")?.name).toBe("Redact personal details");
     expect(getTool("nope")).toBeUndefined();
     expect(toolsIn("privacy").map((t) => t.id)).toEqual(["redact"]);
+  });
+
+  it("filters by category and always puts live tools first", () => {
+    expect(filterTools("all")).toHaveLength(TOOLS.length);
+    expect(filterTools("all").slice(0, 2).map((t) => t.status)).toEqual(["live", "live"]);
+    expect(filterTools("privacy").map((t) => t.id)).toEqual(["redact"]);
+    expect(filterTools("understand")[0].id).toBe("explain-contract");
+    for (const c of CATEGORIES) {
+      const list = filterTools(c.id);
+      expect(list.length, c.id).toBeGreaterThan(0);
+      expect(list.every((t) => t.category === c.id)).toBe(true);
+    }
   });
 });

@@ -109,3 +109,11 @@ export const getTool = (id: string) => TOOLS.find((t) => t.id === id);
 export const toolsIn = (category: CategoryId) => TOOLS.filter((t) => t.category === category);
 /** Categories that have at least one tool, in display order. */
 export const usedCategories = () => CATEGORIES.filter((c) => toolsIn(c.id).length > 0);
+
+export type CategoryFilter = CategoryId | "all";
+
+/** The tools to show for a filter, live tools first. */
+export function filterTools(filter: CategoryFilter): Tool[] {
+  const list = filter === "all" ? TOOLS : TOOLS.filter((t) => t.category === filter);
+  return [...list.filter((t) => t.status === "live"), ...list.filter((t) => t.status !== "live")];
+}
