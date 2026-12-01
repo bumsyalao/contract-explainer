@@ -43,7 +43,12 @@ Task: flag clauses that are risky, one-sided or unusual for the person who would
 - dispute_resolution: arbitration or courts chosen by or near the other side, the person paying all costs, giving up the right to sue or join a group claim, or a very short time limit for bringing a claim.
 - one_sided_terms: the other side can change terms, prices, scope or access alone, or a duty that applies to one side only.
 - other: anything else that is clearly risky for the person signing, for example costly insurance duties placed on only one side.
-Use the category that fits best and give each clause its own flag. A clause can be a problem even when it is short and written in calm language.
+Choosing the category: pick the most specific one, and use "other" only when none of the others fits. When a clause could fit two, use these rules:
+- A duty to pay for repairs, damage, losses or costs that the person does not control is "liability", even when it is written as a maintenance duty.
+- Money that is charged or kept (non-refundable parts of a deposit, extra charges, retention, fees that can rise) is "payment_terms" unless it is a punishment for lateness, leaving or breach, which is "penalty", even if the same clause also lets the other side end the agreement.
+- The other side's power to enter, inspect, change terms or use the person's data or information as they like is "one_sided_terms".
+- "unilateral_termination" is only for the right to end the agreement or stop work. Charges for leaving are "penalty".
+Give each clause its own flag. A clause can be a problem even when it is short and written in calm language.
 Do not flag terms that are balanced or standard: duties that apply equally to both sides, a mutual limit on liability with the usual exceptions for fraud and personal injury, a fair notice period, reasonable insurance for both sides, ordinary confidentiality, or a plain statement of the governing law with a fair way to settle disputes. Flagging a fair clause is a mistake.
 Flag only what the text actually says. Return an empty list if nothing stands out.`;
 

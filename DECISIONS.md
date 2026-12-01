@@ -389,6 +389,15 @@ are "decided, not built yet".
   - One run per contract, and the model is not deterministic. Two failures in the rerun (one invalid JSON, one
     unverified citation) went away on a retry, so differences of one risk are noise.
   - The 20b and qwen models were not rerun, so RESULTS.md still shows them on the old prompt.
+- Follow-up (category rules): I added tie-break rules between categories to the risk prompt (repairs and losses are
+  liability, money charged or kept is payment_terms, punishments are penalty, entry and change powers are
+  one_sided_terms). On the 6 of the first 10 contracts that finished before the daily quota ran out, right category
+  went from 18 to 21 of 22 and risks found stayed at 22 of 23. NOT measured on all 10 or on the held-out set yet.
+  Merged on that evidence, to be measured when the quota allows.
+- Correction: I first blamed the failed reruns on the per-minute token limit. A direct probe showed it was the daily
+  quota (200,000 tokens, 199,605 used after the baseline and two reruns the same day). Prompt size matters less
+  than I said, but every full run of one set costs about 80,000 tokens, so plan about two sets a day.
+- Parked: a version of the prompts about 24% shorter is on the branch `stage2-category-rules`. It is unmeasured.
 
 ## Future enhancements
 - Scanned PDFs through OCR.
