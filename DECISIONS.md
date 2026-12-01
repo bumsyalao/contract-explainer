@@ -434,6 +434,34 @@ are "decided, not built yet".
 - The tool makes no network requests with a document. The only request it can make is to load the made-up example PDF from its own site.
 - Status: built.
 
+## D19. The landing page and the pages it links to
+
+- Problem: Stage 1 had a plain grid. The home page needs to explain the product, filter the tools, say how documents are handled, and link to
+  pricing, business and legal pages, which must exist or the links would 404.
+- Headline options (all short, none promises an outcome):
+  1. "Every tool you need to understand what you sign". Claims more than two live tools can back up.
+  2. "Cut the waffle. See what your document says." On brand, but a little flip for documents people take seriously.
+  3. "Plain English for the documents you sign". Chosen. Says what it is, no overclaim.
+  Subheading: "Explanations in plain language, with every point quoted from your own document."
+- Layout: header (wordmark, Tools menu, Pricing, Business, Sign in, Get started), hero, category filter, tool grid (1 to 4 columns), "Work your
+  way", how your document is handled, a plans block, and a four-column footer.
+- Choices:
+  - The category filter is a row of buttons with `aria-pressed`, not ARIA tabs. It filters one grid, so there are no separate panels, and plain
+    buttons work with Tab, Enter and Space with no arrow-key code. A hidden status line announces how many tools are shown.
+  - "Sign in" opens a small note saying accounts are coming soon. "Get started" goes to /pricing. Nothing is collected.
+  - On narrow screens the navigation becomes one "Menu" panel.
+  - Header, footer and home links are data in `src/lib/site.ts`, and a test checks each internal link has a page.
+  - Pages added so no link is dead: /pricing (a placeholder until Stage 3), /business (a contact page), /privacy-and-trust (full text), and
+    /legal/terms, /legal/privacy, /legal/disclaimer (marked "being prepared"; the disclaimer page also carries the one-line disclaimer).
+- Trust claims, kept to what the code does: read on your device; you choose what to redact; no database and nothing saved by us; every point is
+  quoted and checked. The section also says that redacted text goes to an AI service in the contract tool. It claims no certifications and says
+  nothing about how the AI provider keeps data. A test fails on certification words and on retention claims.
+- /privacy-and-trust says, until stronger data terms are in place with the AI provider, to use sample or made-up documents. That line should be
+  revisited after the provider's data-retention settings are confirmed.
+- Checked on the built site (Lighthouse, simulated mobile and desktop): performance 93 to 100, accessibility 100, best practices 100, SEO 100,
+  layout shift 0. Colour contrast of every palette pair is at least 5.7 to 1.
+- Status: built.
+
 ## Future enhancements
 - Scanned PDFs through OCR.
 - A labelled local mode (for example Ollama) for real documents, and better redaction.

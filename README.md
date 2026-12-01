@@ -11,6 +11,8 @@ name for now. The tools today:
   plain text, not a PDF, on purpose: drawing a box over text leaves the text underneath, so it
   is not real redaction.
 
+The home page also has a short explanation of how documents are handled, and `/privacy-and-trust` says it in full.
+
 More tools are listed as "coming soon" on the home page. They live in one list,
 `src/lib/tools/registry.ts`, which the home page, the menu and the footer all read.
 
