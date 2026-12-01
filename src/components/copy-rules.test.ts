@@ -62,3 +62,26 @@ describe("the redaction tool stays offline", () => {
     expect(hook).toContain("readExample");
   });
 });
+
+describe("trust claims", () => {
+  const trustFiles = [path.join(root, "src/components/home/TrustSection.tsx"), path.join(root, "src/app/privacy-and-trust/page.tsx")];
+
+  it("claims no certifications and says nothing about the AI provider's retention", () => {
+    for (const f of trustFiles) {
+      const text = readFileSync(f, "utf8");
+      expect(text, path.relative(root, f)).not.toMatch(/certif|compliant|HIPAA|SOC ?2|ISO ?27001|GDPR|zero[- ]data[- ]retention|end-to-end/i);
+    }
+  });
+
+  it("both say that redacted text goes to an AI service", () => {
+    for (const f of trustFiles) expect(readFileSync(f, "utf8"), path.relative(root, f)).toMatch(/AI service/);
+  });
+
+  it("the privacy page covers what is sent, what is stored, the limits and the disclaimer", () => {
+    const text = readFileSync(trustFiles[1], "utf8");
+    for (const heading of ["What is sent", "What Unwafffle stores", "Limits you should know about", "What Unwafffle does not do", "How every point is checked"]) {
+      expect(text, heading).toContain(heading);
+    }
+    expect(text).toMatch(/not legal advice/);
+  });
+});
