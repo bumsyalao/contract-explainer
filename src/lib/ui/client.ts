@@ -2,8 +2,7 @@ import type { AnalyzeResponse, ApiErrorCode, AskResponse, SampleResponse } from 
 import type { Page } from "@/lib/pdf/pages";
 import type { Clause } from "@/lib/segment/segment";
 
-/** Matches the server limit. Duplicated on purpose so server code stays out of the browser bundle. */
-export const MAX_UPLOAD_MB = 4;
+export { checkFile, MAX_UPLOAD_MB } from "./file-check";
 
 export class ApiClientError extends Error {
   constructor(
@@ -37,14 +36,6 @@ async function send(input: string, init?: RequestInit): Promise<Response> {
   } catch {
     throw new ApiClientError("Could not reach the server. Check your connection and try again.", "NETWORK");
   }
-}
-
-/** Checks we can do before uploading, so people get an instant answer. */
-export function checkFile(file: File): string | null {
-  const looksLikePdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-  if (!looksLikePdf) return "Please choose a PDF file.";
-  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return `That file is larger than ${MAX_UPLOAD_MB} MB. Try a smaller PDF.`;
-  return null;
 }
 
 /**
