@@ -22,6 +22,10 @@ type Props = {
   error: string | null;
   onChange: (next: { suggestions: Suggestion[]; selected: Set<string> }) => void;
   onAnalyse?: (redacted: Redacted) => void;
+  /** The human check, shown above the actions, when the service asks for one. */
+  humanCheck?: React.ReactNode;
+  /** Stops the analyse button until the human check is done. */
+  analyseBlocked?: boolean;
   onCancel: () => void;
 };
 
@@ -37,7 +41,7 @@ function download(pages: Page[], name: string) {
   URL.revokeObjectURL(url);
 }
 
-export function RedactionReview({ mode, name, pages, suggestions, selected, liveEnabled = true, error, onChange, onAnalyse, onCancel }: Props) {
+export function RedactionReview({ mode, name, pages, suggestions, selected, liveEnabled = true, error, onChange, onAnalyse, onCancel, humanCheck, analyseBlocked = false }: Props) {
   const standalone = mode === "standalone";
   const [view, setView] = useState<"sent" | "found">("sent");
   const [term, setTerm] = useState("");
@@ -212,6 +216,8 @@ export function RedactionReview({ mode, name, pages, suggestions, selected, live
             </p>
           </form>
 
+          {!standalone && humanCheck}
+
           <div className="review__actions">
             {standalone ? (
               <button
@@ -229,7 +235,7 @@ export function RedactionReview({ mode, name, pages, suggestions, selected, live
                 Copy redacted text
               </button>
             ) : (
-              <button type="button" className="btn btn--primary" disabled={!liveEnabled} onClick={() => onAnalyse?.(redacted)}>
+              <button type="button" className="btn btn--primary" disabled={!liveEnabled || analyseBlocked} onClick={() => onAnalyse?.(redacted)}>
                 Analyse redacted text
               </button>
             )}

@@ -13,6 +13,7 @@ export type ApiErrorCode =
   | "BAD_REQUEST"
   | "BAD_QUESTION"
   | "RATE_LIMITED"
+  | "HUMAN_CHECK_FAILED"
   | "LIVE_DISABLED"
   | "MODEL_OUTPUT_INVALID"
   | "MODEL_UNAVAILABLE"
@@ -26,6 +27,22 @@ export class LiveDisabledError extends Error {
   constructor() {
     super("Live analysis is switched off on this demo.");
     this.name = "LiveDisabledError";
+  }
+}
+
+/** Our own per-address limit, not the AI provider's. */
+export class TooManyRequestsError extends Error {
+  constructor(public retryAfterSeconds: number) {
+    super("Too many requests from this address.");
+    this.name = "TooManyRequestsError";
+  }
+}
+
+/** The "are you a person" check failed or was missing. */
+export class HumanCheckError extends Error {
+  constructor() {
+    super("The human check failed.");
+    this.name = "HumanCheckError";
   }
 }
 
@@ -51,6 +68,12 @@ export function toApiError(err: unknown): { status: number; body: ApiErrorBody }
 
   if (err instanceof LiveDisabledError) {
     return make(503, "LIVE_DISABLED", "Live analysis is switched off on this demo. Try the sample contract instead.");
+  }
+  if (err instanceof TooManyRequestsError) {
+    return make(429, "RATE_LIMITED", `You are going a little fast. Please wait about ${err.retryAfterSeconds} seconds and try again.`, err.retryAfterSeconds);
+  }
+  if (err instanceof HumanCheckError) {
+    return make(403, "HUMAN_CHECK_FAILED", "We could not confirm that you are a person. Please try again.");
   }
   if (err instanceof BadRequestError) return make(err.code === "FILE_TOO_LARGE" ? 413 : 400, err.code, err.message);
   if (err instanceof ExtractError) {

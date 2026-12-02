@@ -2025,3 +2025,19 @@ a.menu__item:hover {
   gap: 0.5rem;
   margin: 0.9rem 0 0.5rem;
 }
+
+/* ---------- Human check ---------- */
+
+.humancheck {
+  margin: 1rem 0;
+}
+
+.humancheck__label {
+  margin-bottom: 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.humancheck .alert {
+  margin-top: 0.5rem;
+}
