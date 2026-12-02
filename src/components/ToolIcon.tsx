@@ -45,9 +45,9 @@ const PATHS: Record<IconId, React.ReactNode> = {
 };
 
 /** Simple inline icons, drawn for this site. They are decorative, so they are hidden from screen readers. */
-export function ToolIcon({ id, size = 28 }: { id: IconId; size?: number }) {
+export function ToolIcon({ id, size = 20 }: { id: IconId; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
       {PATHS[id]}
     </svg>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionHeading } from "./SectionHeading";
 
 const WAYS = [
   {
@@ -22,9 +23,7 @@ export function WorkYourWay() {
   return (
     <section className="band" aria-labelledby="ways-heading">
       <div className="band__inner">
-        <h2 className="band__title" id="ways-heading">
-          Work your way
-        </h2>
+        <SectionHeading id="ways-heading" eyebrow="Who it is for" title="Work your way" intro="For one document, or for a whole team." />
         <ul className="ways">
           {WAYS.map((w) => (
             <li key={w.title} className="way">
