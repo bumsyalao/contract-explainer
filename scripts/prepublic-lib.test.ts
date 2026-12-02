@@ -73,6 +73,7 @@ describe("README checks", () => {
   });
   it("needs a real demo link after the Live demo heading", () => {
     expect(hasDemoLink("## Live demo\nhttps://contract-explainer-abc.vercel.app")).toBe(true);
+    expect(hasDemoLink("## Live demo\n**https://unwafffle.com**")).toBe(true);
     expect(hasDemoLink("## Live demo\nTODO add link")).toBe(false);
     expect(hasDemoLink("no link here")).toBe(false);
   });
