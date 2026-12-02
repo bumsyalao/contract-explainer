@@ -30,9 +30,8 @@ anything because of what a tool like this says.
 
 **https://unwafffle.com**
 
-The live site shows the sample contract from a saved result. Live AI analysis is switched off
-there for now, until the AI service key and plan are in place. You can still try the redaction tool
-on the live site: choose "Try the redaction tool on an example", or pick a PDF of your own. It is read on
+The live site analyses documents you upload, and also has the sample contract from a saved result.
+You can also try the redaction tool on the live site, which sends nothing anywhere: choose "Try the redaction tool on an example", or pick a PDF of your own. It is read on
 your device and nothing is uploaded. To try the full analysis on your own made-up contract,
 run it yourself (see below).
 
@@ -259,15 +258,14 @@ Done:
 - [x] The custom domains `unwafffle.com` and `www.unwafffle.com`, Always Use HTTPS, and a TLS 1.2 minimum.
 - [x] The Turnstile human check: the widget, the site key in `wrangler.jsonc` and the secret on the Worker.
 - [x] The dashboard rate-limiting rule for `/api/analyze-text` and `/api/ask` (20 requests in 10 seconds per address, the most the free plan allows).
-- [x] Email for `info@unwafffle.com` (Cloudflare Email Routing).
+- [x] Email for `support@unwafffle.com` (Cloudflare Email Routing).
+- [x] A paid Groq plan with a spending limit, the key stored as the Worker secret `GROQ_API_KEY`, and live analysis switched on.
 
 Still mine to do, before real documents:
 
-- [ ] Move to a paid Groq plan, and set a spending cap in the Groq console.
 - [ ] Switch on zero data retention in Groq's Data Controls, and save the data processing agreement.
-- [ ] Store the Groq key as the Worker secret `GROQ_API_KEY` (Cloudflare dashboard, Workers, unwafffle, Settings, Variables and Secrets), then set `LIVE_ANALYSIS` to `on` in `wrangler.jsonc` and merge. Until then analysis stays off.
 - [ ] Use a Workers Paid plan on Cloudflare (the free plan's processor time looks too small for page rendering).
-- [ ] Check that mail sent to `info@unwafffle.com` arrives.
+- [ ] Check that mail sent to `support@unwafffle.com` arrives.
 - [ ] Get the terms, privacy and disclaimer pages written, and replace the "being prepared" placeholders.
 - [ ] Raise the size limits only after the paid plan is on (`MAX_DOCUMENT_TOKENS`, `MAX_PAGES`, and the `NEXT_PUBLIC_` copies).
 - [ ] Re-run the evals on the paid key (`npx tsx evals/run.ts --provider groq-large`, then `evals/report.ts`) and read the results.

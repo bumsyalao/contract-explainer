@@ -23,9 +23,9 @@ describe("tool registry", () => {
     expect(liveTools().map((t) => t.id)).toEqual(["explain-contract", "redact"]);
   });
 
-  it("registers the five coming-soon tools, each saying what it will do", () => {
+  it("registers the four coming-soon tools, each saying what it will do", () => {
     const soon = TOOLS.filter((t) => t.status === "coming_soon");
-    expect(soon.map((t) => t.id).sort()).toEqual(["compare-versions", "explain-clause", "key-dates", "plain-summary", "questions-before-signing"]);
+    expect(soon.map((t) => t.id).sort()).toEqual(["compare-versions", "negotiation-scripts", "questions-before-signing", "revision-suggestions"]);
     for (const t of soon) expect(t.willDo, t.id).toBeTruthy();
   });
 

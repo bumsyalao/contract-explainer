@@ -4,7 +4,7 @@
  */
 
 export const COMPANY = "DarVista Tech Consultancy FZ-LLC";
-export const CONTACT_EMAIL = "info@unwafffle.com";
+export const CONTACT_EMAIL = "support@unwafffle.com";
 /** Where the code and the eval results are published. */
 export const REPO_URL = "https://github.com/bumsyalao/contract-explainer";
 export const EVAL_RESULTS_URL = `${REPO_URL}/blob/main/evals/results/RESULTS.md`;

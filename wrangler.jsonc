@@ -19,8 +19,8 @@
 
   // Settings that are not secret. Change them here or in the dashboard, then redeploy.
   "vars": {
-    // Off until GROQ_API_KEY is stored as a secret. Then set it to "on" and deploy again. See docs/deploy-cloudflare.md.
-    "LIVE_ANALYSIS": "off",
+    // The kill switch. Set to "off" and deploy to serve only the sample. Needs the GROQ_API_KEY secret to be stored on Cloudflare.
+    "LIVE_ANALYSIS": "on",
     "PAYMENTS_ENABLED": "off",
     "GROQ_MODEL_LARGE": "openai/gpt-oss-120b",
     "GROQ_MODEL_SMALL": "openai/gpt-oss-20b",

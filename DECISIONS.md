@@ -447,7 +447,8 @@ are "decided, not built yet".
 - Headline options (all short, none promises an outcome):
   1. "Every tool you need to understand what you sign". Claims more than two live tools can back up.
   2. "Cut the waffle. See what your document says." On brand, but a little flip for documents people take seriously.
-  3. "Plain English for the documents you sign". Chosen. Says what it is, no overclaim.
+  3. "Plain English for the documents you sign". First chosen, because it says what it is and does not overclaim.
+  Later changed by the owner to option 1, "Every tool you need to understand what you sign", as the product grows into a toolbox.
   Subheading: "Explanations in plain language, with every point quoted from your own document."
 - Layout: header (wordmark, Tools menu, Pricing, Business, Sign in, Get started), hero, category filter, tool grid (1 to 4 columns), "Work your
   way", how your document is handled, a plans block, and a four-column footer.
@@ -588,6 +589,7 @@ are "decided, not built yet".
 - Noticed: Cloudflare injects its Web Analytics script (`static.cloudflareinsights.com`). Our content security policy blocks it, so it does not load and the "no analytics scripts" claim holds, but it shows as a console message.
   Turning off automatic Web Analytics setup in the Cloudflare dashboard (Analytics, Web Analytics) would stop the message.
 - Status: live at https://unwafffle.com.
+- Live analysis was switched on after the owner stored `GROQ_API_KEY` on Cloudflare and moved Groq to a paid plan with a spending limit. The kill switch is `LIVE_ANALYSIS` in `wrangler.jsonc`. The contact address is `support@unwafffle.com`.
 
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
@@ -605,4 +607,5 @@ are "decided, not built yet".
 - A true redacted PDF export, where the text is removed from the file and not covered by boxes (see D18).
 - Accounts and payments, with a tiny store holding only an email, a credit balance and payment IDs, never document text.
 - Questions to ask before signing, and suggested wording. These need careful framing as information, not advice.
-- Compare two versions, key dates export, explain one clause, plain summary (all listed as coming soon).
+- Compare two versions, revision suggestions, negotiation scripts (all listed as coming soon). Key dates export, explain one clause and plain summary were dropped from the coming-soon list by the owner.
+- Revision suggestions and negotiation scripts need careful framing as information, not advice, before they are built.
