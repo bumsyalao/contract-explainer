@@ -4,18 +4,24 @@ import { useId, useMemo, useState } from "react";
 import type { Page } from "@/lib/pdf/pages";
 import { containsForeignScript, scriptsIn } from "@/lib/safety/foreign-text";
 import { addCustomTerm, applyRedactions, segmentPage, type Redacted } from "@/lib/redact/redact";
+import { downloadName, toPlainText } from "@/lib/redact/export";
 import { KIND_LABELS, type Kind, type Suggestion } from "@/lib/redact/types";
 
 type Props = {
+  /**
+   * "analyse": the redacted text is sent on for analysis (Explain a contract).
+   * "standalone": the redacted text is only copied or downloaded. Nothing is sent anywhere.
+   */
+  mode: "analyse" | "standalone";
   name: string;
   pages: Page[];
   suggestions: Suggestion[];
   selected: ReadonlySet<string>;
-  liveEnabled: boolean;
+  liveEnabled?: boolean;
   /** Shown when a previous attempt to analyse failed, so the work here is never lost. */
   error: string | null;
   onChange: (next: { suggestions: Suggestion[]; selected: Set<string> }) => void;
-  onAnalyse: (redacted: Redacted) => void;
+  onAnalyse?: (redacted: Redacted) => void;
   onCancel: () => void;
 };
 
@@ -23,20 +29,21 @@ const KIND_ORDER: Kind[] = ["PERSON", "COMPANY", "ADDRESS", "POSTCODE", "EMAIL",
 const ADDABLE: Kind[] = ["PERSON", "COMPANY", "ADDRESS", "EMAIL", "PHONE", "ID", "OTHER"];
 
 function download(pages: Page[], name: string) {
-  const body = pages.map((p) => `--- Page ${p.page} ---\n\n${p.text}`).join("\n\n");
-  const url = URL.createObjectURL(new Blob([body], { type: "text/plain;charset=utf-8" }));
+  const url = URL.createObjectURL(new Blob([toPlainText(pages)], { type: "text/plain;charset=utf-8" }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${name.replace(/\.pdf$/i, "") || "document"}-redacted.txt`;
+  a.download = downloadName(name);
   a.click();
   URL.revokeObjectURL(url);
 }
 
-export function RedactionReview({ name, pages, suggestions, selected, liveEnabled, error, onChange, onAnalyse, onCancel }: Props) {
+export function RedactionReview({ mode, name, pages, suggestions, selected, liveEnabled = true, error, onChange, onAnalyse, onCancel }: Props) {
+  const standalone = mode === "standalone";
   const [view, setView] = useState<"sent" | "found">("sent");
   const [term, setTerm] = useState("");
   const [kind, setKind] = useState<Kind>("PERSON");
   const [feedback, setFeedback] = useState("");
+  const [copied, setCopied] = useState("");
   const termId = useId();
   const kindId = useId();
 
@@ -64,7 +71,7 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
   function addOwn(e: React.FormEvent) {
     e.preventDefault();
     if (containsForeignScript(term)) {
-      setFeedback("Text in other languages is already held back and never sent, so there is nothing to add.");
+      setFeedback(standalone ? "Text in other languages is already replaced, so there is nothing to add." : "Text in other languages is already held back and never sent, so there is nothing to add.");
       return;
     }
     const found = addCustomTerm(pages, term, kind, suggestions);
@@ -87,9 +94,11 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
     <main className="workspace">
       <section className="pane pane--findings" aria-label="What to redact">
         <div className="findings review">
-          <h2 className="summary__title">Check what will be sent</h2>
+          <h2 className="summary__title">{standalone ? "Check what will be redacted" : "Check what will be sent"}</h2>
           <p className="summary__text">
-            This page runs on your device. Your PDF and its original text stay here. Only the redacted text is sent for analysis.
+            {standalone
+              ? "This page runs on your device. Your PDF and its text stay here, and nothing you do on this page is sent anywhere."
+              : "This page runs on your device. Your PDF and its original text stay here. Only the redacted text is sent for analysis."}
           </p>
 
           <p className="notice">
@@ -100,11 +109,22 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
 
           {heldEntry && (
             <p className="notice notice--held" role="note">
-              <strong>Only the English text is analysed.</strong> {heldPassages} {heldPassages === 1 ? "passage" : "passages"} in{" "}
-              {heldLanguages.length > 0 ? heldLanguages.join(" and ") : "another language"} {heldPassages === 1 ? "is" : "are"} not sent at all,
-              and the preview shows where. Translations add nothing to the analysis, and this tool cannot find or redact names in
-              other languages, so holding them back is the safe choice. If the contract says another language version prevails, this
-              analysis may not match what governs it.
+              {standalone ? (
+                <>
+                  <strong>Text in other languages is replaced.</strong> {heldPassages} {heldPassages === 1 ? "passage" : "passages"} in{" "}
+                  {heldLanguages.length > 0 ? heldLanguages.join(" and ") : "another language"} {heldPassages === 1 ? "is" : "are"} replaced with a
+                  placeholder in the redacted text, and the preview shows where. This tool cannot find or redact names in other languages, so
+                  it takes the whole passage out.
+                </>
+              ) : (
+                <>
+                  <strong>Only the English text is analysed.</strong> {heldPassages} {heldPassages === 1 ? "passage" : "passages"} in{" "}
+                  {heldLanguages.length > 0 ? heldLanguages.join(" and ") : "another language"} {heldPassages === 1 ? "is" : "are"} not sent at all,
+                  and the preview shows where. Translations add nothing to the analysis, and this tool cannot find or redact names in
+                  other languages, so holding them back is the safe choice. If the contract says another language version prevails, this
+                  analysis may not match what governs it.
+                </>
+              )}
             </p>
           )}
 
@@ -118,8 +138,12 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
           <p className="review__count" aria-live="polite">
             {places === 0
               ? heldPassages > 0
-                ? "No personal details will be replaced. The AI would see the English text exactly as it is."
-                : "Nothing will be replaced. The AI would see the document exactly as it is."
+                ? standalone
+                  ? "No personal details will be replaced. The English text stays exactly as it is."
+                  : "No personal details will be replaced. The AI would see the English text exactly as it is."
+                : standalone
+                  ? "Nothing will be replaced. The text stays exactly as it is."
+                  : "Nothing will be replaced. The AI would see the document exactly as it is."
               : `${places} ${places === 1 ? "place" : "places"} will be replaced (${details} different ${details === 1 ? "detail" : "details"}).`}
           </p>
 
@@ -189,9 +213,26 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
           </form>
 
           <div className="review__actions">
-            <button type="button" className="btn btn--primary" disabled={!liveEnabled} onClick={() => onAnalyse(redacted)}>
-              Analyse redacted text
-            </button>
+            {standalone ? (
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(toPlainText(redacted.pages));
+                    setCopied("Copied the redacted text.");
+                  } catch {
+                    setCopied("Could not copy. Use Download instead.");
+                  }
+                }}
+              >
+                Copy redacted text
+              </button>
+            ) : (
+              <button type="button" className="btn btn--primary" disabled={!liveEnabled} onClick={() => onAnalyse?.(redacted)}>
+                Analyse redacted text
+              </button>
+            )}
             <button type="button" className="btn btn--secondary" onClick={() => download(redacted.pages, name)}>
               Download redacted text
             </button>
@@ -199,7 +240,12 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
               Choose a different file
             </button>
           </div>
-          {!liveEnabled && (
+          {standalone && (
+            <p className="review__feedback" aria-live="polite">
+              {copied}
+            </p>
+          )}
+          {!standalone && !liveEnabled && (
             <p className="review__feedback">
               Live AI analysis is switched off on this demo, so you can redact and download the text here but not analyse it. Nothing was uploaded.
             </p>
@@ -211,7 +257,7 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
         <div className="doc">
           <div className="review__views" role="group" aria-label="Preview">
             <button type="button" className="tab" aria-pressed={view === "sent"} onClick={() => setView("sent")}>
-              What will be sent
+              {standalone ? "Redacted text" : "What will be sent"}
             </button>
             <button type="button" className="tab" aria-pressed={view === "found"} onClick={() => setView("found")}>
               What was found
@@ -229,7 +275,7 @@ export function RedactionReview({ name, pages, suggestions, selected, liveEnable
                         {seg.label}
                       </span>
                     ) : (
-                      <span key={i} className="held held--found" title="Another language, so it is not sent">
+                      <span key={i} className="held held--found" title={standalone ? "Another language, so it is replaced" : "Another language, so it is not sent"}>
                         {seg.text}
                       </span>
                     );

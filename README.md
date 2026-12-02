@@ -1,7 +1,20 @@
-# Contract Explainer
+# Unwafffle
 
-I built this over a weekend to learn how to build products on top of language models.
-You give it a contract (a lease, a freelance agreement, a software licence) and it tells
+Unwafffle is a small set of tools for understanding documents. It started as a weekend
+project called Contract Explainer, which I built to learn how to build products on top of
+language models, and it is now growing into a toolbox. The repo and package still use the old
+name for now. The tools today:
+
+- **Explain a contract** (`/tools/explain-contract`): the original tool, described below.
+- **Redact personal details** (`/tools/redact`): read a PDF on your device, choose what to
+  replace, and copy or download the redacted text. Nothing is sent anywhere. It gives you
+  plain text, not a PDF, on purpose: drawing a box over text leaves the text underneath, so it
+  is not real redaction.
+
+More tools are listed as "coming soon" on the home page. They live in one list,
+`src/lib/tools/registry.ts`, which the home page, the menu and the footer all read.
+
+The rest of this README is about the contract tool. You give it a contract (a lease, a freelance agreement, a software licence) and it tells
 you, in plain language, what the key terms are and which clauses could work against you.
 
 The rule I cared about most: **every point has to quote the exact words from the contract
@@ -257,7 +270,9 @@ npm run typecheck && npm run lint
 | `src/lib/qa` | the question box |
 | `src/lib/llm` | model wrapper (Groq, plus an optional Gemini adapter) |
 | `src/app/api`, `src/lib/api` | the routes, errors and the sample |
-| `src/components` | the two-pane interface |
+| `src/lib/tools` | the tool registry: one list behind the home page, menu and footer |
+| `src/components`, `src/components/shell` | the tools' interfaces, and the shared header and footer |
+| `src/app/tools` | one page per live tool |
 | `evals` | the synthetic contracts, scorer and results |
 | `scripts` | sample builder and the checklist to run before going public |
 
