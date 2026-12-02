@@ -595,6 +595,23 @@ are "decided, not built yet".
   contract tool's start screen now say so, in Groq's words ("input and output data is not logged"), as a setting we rely on and not a promise of our own. A test keeps the wording from turning into a guarantee. The "use made-up documents only" advice was removed from the
   contract tool's start screen. The README still describes the hosted site as for made-up contracts, because the checklist script requires that sentence, and the data processing agreement is not yet saved, so that step stays on the list.
 
+## D26. Typography: two fonts, eight sizes, and a test that enforces them
+
+- Problem: the stylesheet used 19 different font sizes (68 declarations), three weights with no rule between them (500, 600 and 700), and system fonts that look different on every device. The page felt plain and uneven.
+- Fonts: **Source Serif 4** (variable, with the optical-size axis) for the wordmark, headings, card titles and contract text, and **Inter** (variable) for everything else. They are free, open alternatives with the same warm serif plus clean sans feel as the typefaces Claude uses, which we cannot use.
+  They load with `next/font/google`, so they are downloaded when the site is built and served from our own domain: a visitor's browser never contacts Google, and the existing `font-src 'self'` policy already allows them. `display: swap`, with fallbacks that Next sizes to match so the page does not jump when a font arrives.
+  If Source Serif 4 looks wrong in practice the proposed fallback choice is Newsreader. It has not been switched to.
+- Scale (`:root` tokens, nothing else allowed): xs 12px, sm 14px, base 16px, lg 18px, xl 20px, 2xl 24px, 3xl clamp(1.75rem, 3vw, 2.25rem), display clamp(2.5rem, 5.5vw, 3.75rem), each with its own line height. Body text went from 15px to 16px.
+  Mapping used: 0.6875 and 0.75 to xs; 0.8125, 0.85em and 0.875 to sm; 0.9375, 0.96875 and 1.0625 to base; 1.125 and 1.1875 to lg; 1.25 to xl; 1.5 and 1.75 to 2xl; 2rem and the section clamps to 3xl; the hero clamp to display.
+  Exceptions chosen rule by rule: card descriptions and plan text use sm, card and plan titles use xl, the header wordmark uses 2xl, the plan price stays 2xl, and the tool intro title now follows the 3xl rule.
+- Weights: serif 500 for all headings and the display, 600 for the wordmark only; sans 400 for body and 500 for navigation, buttons, tabs and labels, with 600 only on the small uppercase labels. No 700 anywhere.
+  The browser makes headings, `<strong>`, `<b>` and `<th>` bold unless told otherwise, so the base styles now set them explicitly.
+- Letter spacing: display -0.02em, 3xl -0.015em, xl and 2xl -0.01em, uppercase labels +0.06em, body 0.
+- Also in this stage: spacing (4 to 96 px), radius (8, 12, 16 px) and container (72rem) tokens are defined and used from the next stage on; and `public/_headers` makes fingerprinted `/_next/static` files cache for a year on Cloudflare, because they were being re-checked on every visit.
+- Enforced by `src/design-system.test.ts`: it scans every CSS and component file and fails if a font-size is anything other than a `--text-*` token, a font-weight is not 400, 500 or 600, a font-family is not the serif or sans token (monospace is allowed for code), or a component sets a font inline. The test also checks the token values, the base heading rules, the font setup and the cache header, and it tests the checker itself on good and bad CSS.
+- Checked: the two fonts load in the Cloudflare Workers runtime (`npm run cf:build` then `wrangler dev`), with 0 requests to Google and 0 policy violations, and the computed styles match the scale.
+- Status: Stage B built. The landing polish is Stage C, and the rest of the site is Stage D.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.
