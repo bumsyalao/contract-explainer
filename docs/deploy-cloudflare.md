@@ -1,0 +1,103 @@
+# Deploying Unwafffle to Cloudflare
+
+This app runs on Cloudflare Workers through the OpenNext adapter. I tested it in the real Workers
+runtime on my machine (`wrangler dev`): every page, every API route, reading a PDF in the browser, the
+rate limits and the human check all worked. I have not deployed it to Cloudflare's network yet, so treat
+the first real deploy as a test.
+
+Two things to know first:
+
+- **Cache Components are switched off** in `next.config.ts`. With them on, every page returned a 500 on
+  Workers. The app does not use anything they add. See DECISIONS.md, D21.
+- **Use a paid Workers plan.** The built Worker is about 1.6 MB compressed, which fits the free plan's
+  3 MB size limit. But as I understand it the free plan gives only about 10 ms of processor time per
+  request, which is too little for page rendering. Check Cloudflare's current limits page before relying
+  on this. Waiting for the AI model does not count as processor time.
+
+The same code still builds and runs with `next build` and `next start`, so Vercel or a plain Node server
+keep working.
+
+## One-time setup
+
+1. Install and log in. You do the login yourself.
+
+```bash
+npm install
+npx wrangler login
+```
+
+2. Set the secrets. Each command asks for the value. Never put a secret in `wrangler.jsonc`.
+
+```bash
+npx wrangler secret put GROQ_API_KEY
+npx wrangler secret put TURNSTILE_SECRET_KEY
+```
+
+3. Create the human check in the Cloudflare dashboard (Turnstile, add widget). Use the domain
+   `unwafffle.com`. Put the site key in `wrangler.jsonc` under `vars` as `TURNSTILE_SITE_KEY`. The secret
+   key is the one you just stored. Both must be set. If only the secret is set, the page tells people
+   analysis is paused, on purpose, rather than leaving the check off.
+
+4. Set the build-time values. The browser checks a few things too, so these are fixed when the site is
+   built. Put them in the build environment (Workers Builds settings, or a local `.env.production`):
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://unwafffle.com
+# Only when you raise the limits on a paid AI plan:
+# NEXT_PUBLIC_MAX_PAGES=...
+# NEXT_PUBLIC_MAX_UPLOAD_MB=...
+```
+
+## Build, try it locally, deploy
+
+```bash
+npm run cf:build      # builds the Worker into .open-next/
+npm run cf:preview    # runs it locally in the Workers runtime (copy .dev.vars.example to .dev.vars first)
+npm run cf:deploy     # uploads it to your Cloudflare account
+```
+
+## Your domain
+
+The domain is already on Cloudflare. In the dashboard open the Worker, then Settings, Domains and routes,
+and add a custom domain `unwafffle.com`. Cloudflare creates the DNS record for you.
+
+In SSL/TLS, turn on Always Use HTTPS. The app already sends a `Strict-Transport-Security` header with a
+one-year lifetime. Adding subdomains or preload is your decision, because it is hard to undo.
+
+## Limits against abuse
+
+Two layers, and the first is yours to set up:
+
+1. **A rule in front of the Worker (recommended).** In Security, WAF, Rate limiting rules, add a rule for
+   the paths `/api/analyze-text` and `/api/ask` that limits each IP address, for example 10 requests a
+   minute, and blocks for a minute. This stops a flood before it reaches the Worker at all. The free plan
+   allows one such rule, so use one rule with an "or" on the two paths.
+2. **In the Worker.** `wrangler.jsonc` has three rate limiters (analysis 3 a minute, questions 15, checkout
+   10, per address). They are shared by every copy of the Worker. To change a number, change `limit` there
+   and keep `DEFAULT_PER_MINUTE` in `src/lib/abuse/rate-limit.ts` in step.
+
+The kill switch is `LIVE_ANALYSIS=off`. For the contract tool page it is read on every visit, so changing
+the variable in the dashboard takes effect straight away with no new deploy.
+
+## Settings that need a new build
+
+`PAYMENTS_ENABLED` is read when the pages are built (the header needs it), so changing it needs a new
+build. `LIVE_ANALYSIS` for the routes and the contract tool page, the size limits (`MAX_DOCUMENT_TOKENS`,
+`MAX_PAGES`) and the rate limits are read at request time.
+
+## Logs
+
+`observability` is off in `wrangler.jsonc`, so Workers Logs keep nothing about requests. The app logs only
+error names, never a request body, document text or a question, and a checklist script enforces that
+(`npx tsx scripts/prepublic-check.ts`). If you ever turn logs on to debug, turn them off again afterwards,
+and do not add a log drain that records request bodies.
+
+## If something goes wrong
+
+- A page shows a 500: run `npm run cf:preview` and reproduce it locally. Check you did not turn Cache
+  Components back on.
+- Analysis says "The AI model could not be reached": check `GROQ_API_KEY` is set as a secret, and the
+  Groq spending cap and plan.
+- The check never appears: the site key and the secret must come from the same Turnstile widget, and the
+  widget must list your domain.
+- Roll back from the dashboard (Deployments) or redeploy an earlier commit.

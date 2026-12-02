@@ -1,0 +1,7 @@
+# Copy to .dev.vars for `npm run cf:preview`. This file is only for your own machine and is git-ignored.
+# Use test keys here, never real ones you would mind leaking.
+GROQ_API_KEY=
+LIVE_ANALYSIS=on
+# Cloudflare's published test keys for Turnstile. The site key always passes.
+# TURNSTILE_SITE_KEY=1x00000000000000000000AA
+# TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
