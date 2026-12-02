@@ -580,7 +580,14 @@ are "decided, not built yet".
   (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) are missing. The Worker's own secrets (`GROQ_API_KEY`, `TURNSTILE_SECRET_KEY`) stay on Cloudflare. A deploy resets the plain settings in
   `wrangler.jsonc`, so those are changed in the file. `LIVE_ANALYSIS` starts at `off` until a Groq key is stored.
 - Vercel is no longer a target. The old Vercel project is to be disconnected once the Cloudflare site is live, and the demo link in the README moved to unwafffle.com.
-- Status: workflow written and pushed on the `deploy-cloudflare` branch, waiting for the two secrets and a merge to `main`.
+- First deploy: the first run failed at the typecheck step, because Next generates the `PageProps` and `LayoutProps` types into `.next`, which a fresh clone does not have.
+  The `typecheck` script now runs `next typegen` first. I then rehearsed typecheck, lint, tests, the checklist and the build in a fresh clone before merging, and the second run deployed.
+- On the live site (checked in a real browser): pages, security headers, redaction tool, sample, a working Turnstile box, the Cloudflare rate-limit binding (turned requests away after 10 a minute on the checkout route),
+  a real 404 for an unknown plan, and `http` redirecting to `https`. `LIVE_ANALYSIS` is `off`, because the Groq key is stored by the owner.
+- Zone settings made through the API: Always Use HTTPS on, minimum TLS 1.2, and one rate-limiting rule (20 requests in 10 seconds per address on the two costly paths, the most the free plan allows).
+- Noticed: Cloudflare injects its Web Analytics script (`static.cloudflareinsights.com`). Our content security policy blocks it, so it does not load and the "no analytics scripts" claim holds, but it shows as a console message.
+  Turning off automatic Web Analytics setup in the Cloudflare dashboard (Analytics, Web Analytics) would stop the message.
+- Status: live at https://unwafffle.com.
 
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
