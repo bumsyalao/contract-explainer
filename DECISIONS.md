@@ -612,6 +612,22 @@ are "decided, not built yet".
 - Checked: the two fonts load in the Cloudflare Workers runtime (`npm run cf:build` then `wrangler dev`), with 0 requests to Google and 0 policy violations, and the computed styles match the scale.
 - Status: Stage B built. The landing polish is Stage C, and the rest of the site is Stage D.
 
+## D27. Landing page polish (Stage C of the typography pass)
+
+- Layout is unchanged: hero, tool grid with category tabs, Work your way, how your document is handled, the plans block, footer. What changed is the finish.
+- Hero: a small uppercase label ("Plain-language document tools"), the title in the serif display size at 500, and an 18px lede in ink-soft held to 36rem. It opens with 96px on desktop and 64px on mobile.
+- Tabs: pills, 44px tall, 14px Inter at 500, with one selected style (ink background, white text).
+- Cards: 24px padding, 12px radius, hairline border. The title is serif 20px at 500 and the description 14px in ink-soft. The badges moved out of the title line into the top corner opposite the icon, so a long title never wraps around a badge, and every card header lines up. Rows are the same height. Coming-soon cards use the same sizes but a quieter background, title colour and no hover.
+  Hover darkens the border and lifts the card by 1px over 150ms, with at most a very soft shadow. Under `prefers-reduced-motion` there is no lift and no transition. Keyboard focus draws one ring round the whole card, since the whole card is the link.
+- Section headings: one component (`SectionHeading`) gives every section a small label, a 3xl serif heading at 500 and an 18px introduction, all left aligned. Only the hero is centred. The Premium block keeps just a heading, one line and one button.
+- Trust points: sans 500 at 16px headings with 14px text in an even grid. Footer: uppercase 12px column headings, 14px links and disclaimer, and the wordmark repeated at 20px.
+- Shape and space: every home section has 96px of padding top and bottom on desktop and 64px on mobile; one container (72rem, 24px side padding) for the header, home, sections and footer; radius 8px for buttons, inputs and menu items, 12px for cards, 16px for the Premium block; tool icons are 20px with a 1.5 stroke everywhere.
+- Two judgement calls: the tabs are pills (999px) as the brief says, not 8px; and the Premium block is now a rounded dark block inside the container with 16px corners, where before it was a full-width dark band, because the brief asks for 16px on large blocks such as Premium.
+- One new token, `--line-strong`, a slightly darker hairline used only for card and tab hover borders. No palette colour changed. Every text and background pair on the page passes WCAG AA (lowest ratio 5.7 to 1), checked by calculation and by Lighthouse's contrast audit.
+- Measured in a real browser at 375, 768 and 1280px: every rendered text size is one of the eight tokens, only weights 400, 500 and 600 appear, tabs and navigation are at least 44px tall, cards in a row are the same height, padding and container widths are exact, and hover and reduced motion behave as described.
+- Lighthouse on the home page (simulated mobile and desktop): performance 99 and 100, accessibility 100, best practices 100, SEO 100, layout shift 0.
+- Status: built. Stage D applies the same tokens to the rest of the site and both tools.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.
