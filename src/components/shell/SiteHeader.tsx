@@ -14,7 +14,8 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header__inner">
-        <Link href="/" className="site-header__brand" aria-label="Unwafffle home">
+        {/* prefetch is off so other pages never fetch the home page, whose heading font would come with it */}
+        <Link href="/" prefetch={false} className="site-header__brand" aria-label="Unwafffle home">
           <Wordmark />
         </Link>
         <nav className="site-header__nav" aria-label="Main">

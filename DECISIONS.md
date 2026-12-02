@@ -595,6 +595,57 @@ are "decided, not built yet".
   contract tool's start screen now say so, in Groq's words ("input and output data is not logged"), as a setting we rely on and not a promise of our own. A test keeps the wording from turning into a guarantee. The "use made-up documents only" advice was removed from the
   contract tool's start screen. The README still describes the hosted site as for made-up contracts, because the checklist script requires that sentence, and the data processing agreement is not yet saved, so that step stays on the list.
 
+## D26. Typography: two fonts, eight sizes, and a test that enforces them
+
+- Problem: the stylesheet used 19 different font sizes (68 declarations), three weights with no rule between them (500, 600 and 700), and system fonts that look different on every device. The page felt plain and uneven.
+- Fonts: **Source Serif 4** (variable, with the optical-size axis) for the wordmark, headings, card titles and contract text, and **Inter** (variable) for everything else. They are free, open alternatives with the same warm serif plus clean sans feel as the typefaces Claude uses, which we cannot use.
+  They load with `next/font/google`, so they are downloaded when the site is built and served from our own domain: a visitor's browser never contacts Google, and the existing `font-src 'self'` policy already allows them. `display: swap`, with fallbacks that Next sizes to match so the page does not jump when a font arrives.
+  If Source Serif 4 looks wrong in practice the proposed fallback choice is Newsreader. It has not been switched to.
+- Scale (`:root` tokens, nothing else allowed): xs 12px, sm 14px, base 16px, lg 18px, xl 20px, 2xl 24px, 3xl clamp(1.75rem, 3vw, 2.25rem), display clamp(2.5rem, 5.5vw, 3.75rem), each with its own line height. Body text went from 15px to 16px.
+  Mapping used: 0.6875 and 0.75 to xs; 0.8125, 0.85em and 0.875 to sm; 0.9375, 0.96875 and 1.0625 to base; 1.125 and 1.1875 to lg; 1.25 to xl; 1.5 and 1.75 to 2xl; 2rem and the section clamps to 3xl; the hero clamp to display.
+  Exceptions chosen rule by rule: card descriptions and plan text use sm, card and plan titles use xl, the header wordmark uses 2xl, the plan price stays 2xl, and the tool intro title now follows the 3xl rule.
+- Weights: serif 500 for all headings and the display, 600 for the wordmark only; sans 400 for body and 500 for navigation, buttons, tabs and labels, with 600 only on the small uppercase labels. No 700 anywhere.
+  The browser makes headings, `<strong>`, `<b>` and `<th>` bold unless told otherwise, so the base styles now set them explicitly.
+- Letter spacing: display -0.02em, 3xl -0.015em, xl and 2xl -0.01em, uppercase labels +0.06em, body 0.
+- Also in this stage: spacing (4 to 96 px), radius (8, 12, 16 px) and container (72rem) tokens are defined and used from the next stage on; and `public/_headers` makes fingerprinted `/_next/static` files cache for a year on Cloudflare, because they were being re-checked on every visit.
+- Enforced by `src/design-system.test.ts`: it scans every CSS and component file and fails if a font-size is anything other than a `--text-*` token, a font-weight is not 400, 500 or 600, a font-family is not the serif or sans token (monospace is allowed for code), or a component sets a font inline. The test also checks the token values, the base heading rules, the font setup and the cache header, and it tests the checker itself on good and bad CSS.
+- Addition, a heading font for the home page only: **Fraunces** (variable, with the optical-size axis) is the heading font on the home page, for the hero title, the section headings and the card titles (the tool cards and the Work your way cards), always at weight 500. It is exposed as `--font-display`.
+  Body text stays Inter, and the Unwafffle wordmark in the header and footer stays Source Serif 4, so the brand looks the same on every page. Every other page and both tools keep Source Serif 4 and Inter.
+  How it is kept to the home page: it is loaded in its own module (`src/app/home-font.ts`) that only `page.tsx` imports, so Next preloads it on the home page and nowhere else; its variable and `--font-display` are set on the home `<main>` (class `home-page`), not on `<html>` or `:root`; and the styles that use it all hang off `.home-page`.
+  Next only allows the optical-size axis on the full variable font, so the file carries every weight, and the site asks it for 500 only. The type scale, line heights, letter spacing and weight rule are unchanged.
+  The consistency test now allows `var(--font-display)` only in a rule whose selectors all start with `.home-page`, requires weight 500 on every rule that uses it, and fails anywhere else, including in a rule that mixes a home selector with another.
+- Addition, one shared highlighter class: the marker band behind the lower half of the letters is now `.marker-band`, used by the three f's in the wordmark and by the word "understand" in the home headline. It is plain inline markup, so screen readers read the headline as one normal sentence.
+- Checked: the two fonts load in the Cloudflare Workers runtime (`npm run cf:build` then `wrangler dev`), with 0 requests to Google and 0 policy violations, and the computed styles match the scale.
+- Status: Stage B built. The landing polish is Stage C, and the rest of the site is Stage D.
+
+## D27. Landing page polish (Stage C of the typography pass)
+
+- Layout is unchanged: hero, tool grid with category tabs, Work your way, how your document is handled, the plans block, footer. What changed is the finish.
+- Hero: a small uppercase label ("Plain-language document tools"), the title in the serif display size at 500, and an 18px lede in ink-soft held to 36rem. It opens with 96px on desktop and 64px on mobile.
+- Tabs: pills, 44px tall, 14px Inter at 500, with one selected style (ink background, white text).
+- Cards: 24px padding, 12px radius, hairline border. The title is serif 20px at 500 and the description 14px in ink-soft. The badges moved out of the title line into the top corner opposite the icon, so a long title never wraps around a badge, and every card header lines up. Rows are the same height. Coming-soon cards use the same sizes but a quieter background, title colour and no hover.
+  Hover darkens the border and lifts the card by 1px over 150ms, with at most a very soft shadow. Under `prefers-reduced-motion` there is no lift and no transition. Keyboard focus draws one ring round the whole card, since the whole card is the link.
+- Section headings: one component (`SectionHeading`) gives every section a small label, a 3xl serif heading at 500 and an 18px introduction, all left aligned. Only the hero is centred. The Premium block keeps just a heading, one line and one button.
+- Trust points: sans 500 at 16px headings with 14px text in an even grid. Footer: uppercase 12px column headings, 14px links and disclaimer, and the wordmark repeated at 20px.
+- Shape and space: every home section has 96px of padding top and bottom on desktop and 64px on mobile; one container (72rem, 24px side padding) for the header, home, sections and footer; radius 8px for buttons, inputs and menu items, 12px for cards, 16px for the Premium block; tool icons are 20px with a 1.5 stroke everywhere.
+- Two judgement calls: the tabs are pills (999px) as the brief says, not 8px; and the Premium block is now a rounded dark block inside the container with 16px corners, where before it was a full-width dark band, because the brief asks for 16px on large blocks such as Premium.
+- One new token, `--line-strong`, a slightly darker hairline used only for card and tab hover borders. No palette colour changed. Every text and background pair on the page passes WCAG AA (lowest ratio 5.7 to 1), checked by calculation and by Lighthouse's contrast audit.
+- Measured in a real browser at 375, 768 and 1280px: every rendered text size is one of the eight tokens, only weights 400, 500 and 600 appear, tabs and navigation are at least 44px tall, cards in a row are the same height, padding and container widths are exact, and hover and reduced motion behave as described.
+- Lighthouse on the home page (simulated mobile and desktop): performance 99 and 100, accessibility 100, best practices 100, SEO 100, layout shift 0.
+- Status: built. Stage D applies the same tokens to the rest of the site and both tools.
+
+## D28. The rest of the site on the same system (Stage D of the typography pass)
+
+- Grids, as the owner asked: the product tools use at most three columns (1 on phones, 2 from 40rem, 3 from 58rem), so six cards fill two even rows, and "How your document is handled" uses four columns from 64rem up (2 from 48rem, 1 below).
+- Spacing: 199 spacing values (padding, margin, gap) were snapped to the 4, 8, 12, 16, 24, 32, 48, 64 and 96 px scale. Values that were not on the scale moved to the nearest step (for example 0.9rem and 1.1rem to 16px, and 1.25rem to 24px, which is the new gutter everywhere). Sub-4px adjustments and values built from `clamp()` or `calc()` were left alone, except the page padding, which is now 64px top and bottom on desktop and 48px on small screens for every page other than the home page, whose sections keep 96px and 64px.
+- Shape: the last raw 8px radii now use the radius token, so buttons, inputs, menu items and alerts are 8px, cards and plans are 12px, and the Premium block is 16px. Tabs stay pills.
+- Containers: the old 74rem and 82rem widths became the one 72rem container. The pricing plans, comparison table and FAQ now share its edges, and show five plans across from 76rem (below that 3, then 2, then 1). Running text on content pages stays within 65 characters a line.
+- The tool workspace stays denser, but only with the token sizes: 14px for meta and notes, 16px for text, and the serif for the contract text. Findings, key terms, questions, both review screens and the redaction preview all use the same eight sizes.
+- Buttons stay 40px tall, with 44px for tabs and navigation, so the dense tool screens do not grow. This is a judgement call, and a 44px button would be a one-line change.
+- Measured in a real browser at 375, 768 and 1280px over 16 pages and tool states (home, pricing, checkout, about, contact, business, privacy, legal, checkout success, and the contract and redaction tools in their intro, review and result states): every rendered text size is one of the eight tokens, every font is Inter or Source Serif 4, only weights 400, 500 and 600 appear, and nothing scrolls sideways.
+- Lighthouse on pricing and both tools (simulated mobile and desktop): performance 99 to 100, accessibility 100, best practices 100, SEO 100, layout shift 0, and the contrast audit passes everywhere.
+- Status: built. The typography pass (D26 to D28) is complete on the `design-typography` branch and not yet merged.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.

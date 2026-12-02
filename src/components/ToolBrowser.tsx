@@ -29,9 +29,15 @@ export function ToolBrowser() {
       <ul className="grid" aria-describedby={statusId}>
         {tools.map((t) => (
           <li key={t.id} className={`card${t.status === "live" ? "" : " card--soon"}`}>
-            <span className="card__icon">
-              <ToolIcon id={t.icon} />
-            </span>
+            <div className="card__top">
+              <span className="card__icon">
+                <ToolIcon id={t.icon} />
+              </span>
+              <span className="card__badges">
+                {t.badge && <span className="badge">{t.badge}</span>}
+                {t.status !== "live" && <span className="badge badge--soon">Coming soon</span>}
+              </span>
+            </div>
             <h3 className="card__name">
               {t.status === "live" ? (
                 <Link href={t.href} className="card__link">
@@ -40,8 +46,6 @@ export function ToolBrowser() {
               ) : (
                 t.name
               )}
-              {t.badge && <span className="badge">{t.badge}</span>}
-              {t.status !== "live" && <span className="badge badge--soon">Coming soon</span>}
             </h3>
             <p className="card__text">{t.shortDescription}</p>
             {t.status !== "live" && t.willDo && <p className="card__more">{t.willDo}</p>}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EVAL_RESULTS_URL } from "@/lib/site";
+import { SectionHeading } from "./SectionHeading";
 
 /**
  * Every line here describes something the code does today. The page /privacy-and-trust says the same
@@ -16,9 +17,7 @@ export function TrustSection() {
   return (
     <section className="band band--trust" aria-labelledby="trust-heading">
       <div className="band__inner">
-        <h2 className="band__title" id="trust-heading">
-          How your document is handled
-        </h2>
+        <SectionHeading id="trust-heading" eyebrow="Privacy" title="How your document is handled" intro="What stays on your device, what is sent, and what is checked." />
         <ul className="trust">
           {POINTS.map((p) => (
             <li key={p.title} className="trust__point">
