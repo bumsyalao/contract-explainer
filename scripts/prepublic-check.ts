@@ -11,7 +11,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { extractPages } from "../src/lib/pdf/extract";
-import { findPersonalData, findSecrets, hasDemoLink, hasEmDash, SECRET_FIXTURE_FILES, splitDiffByFile } from "./prepublic-lib";
+import { findPersonalData, findRiskyLogging, findSecrets, findTrackers, findUnguardedRoutes, hasDemoLink, hasEmDash, SECRET_FIXTURE_FILES, splitDiffByFile, wranglerProblems } from "./prepublic-lib";
+import { contentSecurityPolicy } from "../src/lib/security-headers";
 
 type Result = { status: "PASS" | "FAIL" | "WARN" | "INFO"; label: string; detail?: string };
 const results: Result[] = [];
@@ -121,7 +122,32 @@ async function checkPdfs() {
   check(tracked.includes("evals/results/RESULTS.md"), "Eval results table is committed", "evals/results/RESULTS.md is not committed");
 }
 
-// 8. Visibility. Read only: this script never changes it.
+// 8. Routes, logging, trackers, headers and the Worker config.
+{
+  const src = textFiles.filter((f) => /^src\/.*\.(ts|tsx)$/.test(f) && !/\.test\.tsx?$/.test(f)).map((f) => ({ path: f, text: readFileSync(f, "utf8") }));
+  const unguarded = findUnguardedRoutes(src);
+  check(unguarded.length === 0, "Every API route that takes a POST is behind the guard (rate limit, kill switch, human check)", "API routes without the guard", unguarded.join(", "));
+
+  const logging = src.flatMap((f) => findRiskyLogging(f.text).map((h) => `${f.path}:${h.line} (${h.kind})`));
+  check(logging.length === 0, "No logging that could capture a document or request body", "Logging that may capture request data", logging.join("\n    "));
+
+  const trackerFiles = findTrackers([...src, ...(existsSync("package.json") ? [{ path: "package.json", text: readFileSync("package.json", "utf8") }] : [])]);
+  check(trackerFiles.length === 0, "No analytics or error-tracking code or packages", "Analytics or error-tracking found", trackerFiles.join(", "));
+
+  const csp = contentSecurityPolicy();
+  check(csp.includes("frame-ancestors 'none'") && !csp.includes("unsafe-eval") && /next\.config\.ts/.test(tracked.join(" ")) && /securityHeaders\(/.test(readFileSync("next.config.ts", "utf8")), "Security headers are set, with no framing and no eval", "Security headers are missing or too loose");
+
+  const wrangler = existsSync("wrangler.jsonc") ? readFileSync("wrangler.jsonc", "utf8") : null;
+  if (wrangler === null) add("WARN", "No wrangler.jsonc found, so the Cloudflare config was not checked");
+  else {
+    const problems = wranglerProblems(wrangler);
+    check(problems.length === 0, "wrangler.jsonc keeps logging off and has a rate limiter for each limited route", "wrangler.jsonc problems", problems.join(", "));
+  }
+  const ignore = existsSync(".gitignore") ? readFileSync(".gitignore", "utf8") : "";
+  check(/\.dev\.vars/.test(ignore) && /\.open-next/.test(ignore), ".gitignore covers .dev.vars and the Cloudflare build output", ".gitignore must cover .dev.vars and .open-next");
+}
+
+// 9. Visibility. Read only: this script never changes it.
 try {
   const vis = execFileSync("gh", ["api", "repos/bumsyalao/contract-explainer", "--jq", ".visibility"], { encoding: "utf8" }).trim();
   add("INFO", `Repository visibility is currently ${vis}`, "This script never changes visibility. Change it yourself on GitHub once every check passes.");

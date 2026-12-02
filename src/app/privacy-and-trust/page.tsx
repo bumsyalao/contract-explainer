@@ -55,7 +55,7 @@ export default function Page() {
         <li>The redaction tool cannot find every name or address. Read the preview and add anything it missed.</li>
         <li>Only English text is analysed. Text in other languages is held back and never sent.</li>
         <li>Scanned documents are not supported. The PDF needs real text in it.</li>
-        <li>Long documents are not supported yet. The limit today is about seven pages.</li>
+        <li>Very long documents are not supported yet. If a document is over the limit, the tool says so.</li>
         <li>The explanations are written by an AI. The quotes are checked, but the summaries can still be loose.</li>
       </ul>
 

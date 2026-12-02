@@ -28,7 +28,7 @@ export class ExtractError extends Error {
   }
 }
 
-// Vercel caps request bodies at about 4.5 MB, so we stay under that.
+// The default limits. The live values come from the environment (see src/lib/limits.ts).
 export const MAX_BYTES = 4 * 1024 * 1024;
 export const MAX_PAGES = 40;
 

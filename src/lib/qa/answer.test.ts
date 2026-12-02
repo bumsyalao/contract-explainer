@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { DocumentTooLongError, MAX_DOCUMENT_TOKENS } from "@/lib/analysis/analyze";
@@ -265,5 +265,17 @@ describe("question handling and trust boundary", () => {
     const mock = mockAnswer({ answerable: false, answer: "", citations: [] });
     await expect(answerQuestion(mock, huge, "q?")).rejects.toBeInstanceOf(DocumentTooLongError);
     expect(mock.calls).toHaveLength(0);
+  });
+
+  it("accepts the same document when the limit is raised in the environment", async () => {
+    const huge = [{ id: "1", page: 1, start: 0, end: 1, text: "x".repeat(MAX_DOCUMENT_TOKENS * 4 + 100) }];
+    vi.stubEnv("MAX_DOCUMENT_TOKENS", String(MAX_DOCUMENT_TOKENS * 2));
+    try {
+      const mock = mockAnswer({ answerable: false, answer: "", citations: [] });
+      await expect(answerQuestion(mock, huge, "q?")).resolves.toBeDefined();
+      expect(mock.calls).toHaveLength(1);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });

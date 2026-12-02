@@ -2,14 +2,16 @@
  * Checks on a chosen file, shared by every tool that reads a PDF. This file has no network code,
  * so a tool that must never send anything can import it safely.
  */
+import { publicLimits } from "@/lib/limits";
 
-/** Matches the server limit. Duplicated on purpose so server code stays out of the browser bundle. */
-export const MAX_UPLOAD_MB = 4;
+/** The largest PDF the browser will read, in MB. Set with NEXT_PUBLIC_MAX_UPLOAD_MB when the site is built. */
+export const uploadLimitMb = () => publicLimits().maxUploadMb;
 
 /** Checks we can do before reading, so people get an instant answer. */
 export function checkFile(file: File): string | null {
   const looksLikePdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   if (!looksLikePdf) return "Please choose a PDF file.";
-  if (file.size > MAX_UPLOAD_MB * 1024 * 1024) return `That file is larger than ${MAX_UPLOAD_MB} MB. Try a smaller PDF.`;
+  const max = uploadLimitMb();
+  if (file.size > max * 1024 * 1024) return `That file is larger than ${max} MB. Try a smaller PDF.`;
   return null;
 }

@@ -7,6 +7,7 @@ import { analyzeText, ApiClientError, loadSample } from "@/lib/ui/client";
 import { isOutOfCredits } from "@/lib/billing/paywall";
 import { useCredits } from "./billing/useCredits";
 import { ContractIntro } from "./ContractIntro";
+import { TurnstileWidget } from "./TurnstileWidget";
 import { RedactionReview } from "./RedactionReview";
 import { ToolBar } from "./ToolBar";
 import { useDocumentReview } from "./useDocumentReview";
@@ -28,9 +29,24 @@ type Result =
 const NONE: Result = { kind: "none", error: null, reviewError: null };
 
 /** Explain a contract: read on this device, redact, analyse the redacted text, ask questions. */
-export function ContractTool({ liveEnabled, paymentsEnabled = false }: { liveEnabled: boolean; paymentsEnabled?: boolean }) {
+/** What the service asks of a person before it starts an analysis. */
+export type HumanCheck = { required: boolean; siteKey: string | null };
+
+export function ContractTool({
+  liveEnabled,
+  paymentsEnabled = false,
+  humanCheck = { required: false, siteKey: null },
+}: {
+  liveEnabled: boolean;
+  paymentsEnabled?: boolean;
+  humanCheck?: HumanCheck;
+}) {
   const doc = useDocumentReview();
   const credits = useCredits(paymentsEnabled);
+  // A token from the human check is good for one analysis. A new widget (new key) gives the next one.
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [widgetKey, setWidgetKey] = useState(0);
+  const checkBroken = humanCheck.required && !humanCheck.siteKey;
   const [result, setResult] = useState<Result>(NONE);
 
   // Leaving the page clears the result too (see useDocumentReview), so nothing lingers in hidden pages.
@@ -44,8 +60,12 @@ export function ContractTool({ liveEnabled, paymentsEnabled = false }: { liveEna
     const id = doc.begin();
     const name = doc.state.review.name;
     setResult({ kind: "analysing", what: name });
+    const spent = humanToken;
+    // The token is single use, so ask for a fresh one whatever happens.
+    setHumanToken(null);
+    setWidgetKey((k) => k + 1);
     try {
-      const data = await analyzeText(redacted.pages);
+      const data = await analyzeText(redacted.pages, spent);
       if (!doc.isCurrent(id)) return;
       // The original text is no longer needed. Only the label map is kept, for optional reading.
       doc.reset();
@@ -114,7 +134,9 @@ export function ContractTool({ liveEnabled, paymentsEnabled = false }: { liveEna
           suggestions={review.suggestions}
           selected={review.selected}
           liveEnabled={liveEnabled}
-          error={result.kind === "none" ? result.reviewError : null}
+          error={result.kind === "none" ? (checkBroken ? "The human check is not set up correctly, so analysis is paused. Please try again later." : result.reviewError) : null}
+          humanCheck={humanCheck.required && humanCheck.siteKey ? <TurnstileWidget key={widgetKey} siteKey={humanCheck.siteKey} onToken={setHumanToken} /> : undefined}
+          analyseBlocked={checkBroken || (humanCheck.required && !humanToken)}
           onChange={doc.setChoices}
           onAnalyse={onAnalyse}
           onCancel={reset}

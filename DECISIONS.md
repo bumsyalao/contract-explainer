@@ -392,8 +392,14 @@ are "decided, not built yet".
 - Follow-up (category rules): I added tie-break rules between categories to the risk prompt (repairs and losses are
   liability, money charged or kept is payment_terms, punishments are penalty, entry and change powers are
   one_sided_terms). On the 6 of the first 10 contracts that finished before the daily quota ran out, right category
-  went from 18 to 21 of 22 and risks found stayed at 22 of 23. NOT measured on all 10 or on the held-out set yet.
-  Merged on that evidence, to be measured when the quota allows.
+  went from 18 to 21 of 22 and risks found stayed at 22 of 23. It was merged on that evidence, then measured in full in Stage 4 (below).
+- Stage 4 re-run, `gpt-oss-120b`, current prompts, one run per contract (files: `evals/results/RESULTS-120b-latest.md` and `RESULTS-heldout.md`):
+  - First 10: 37 of 38 risks found (same as before), 35 of 37 in the right category (95%, back from 86% before the category rules), 76 of 83 key facts (92%), 158 of 158 quotes verified, 1 flag on a non-risk clause, 0 on the clean contracts.
+  - Held-out: 7 of the 8 contracts completed. On those 7, 30 of 34 risks found (88%), 26 of 30 in the right category (87%), 38 of 38 key facts, 123 of 125 quotes verified, 0 false alarms.
+    The 4 misses were pay that covers unlimited hours (missed in the first baseline too), a lost-profits warranty, and two in the influencer contract.
+  - `subcontract-heavy` failed on both tries with the model returning JSON the server rejects (`json_validate_failed`), and a third try was rate limited, so it has no result in this run. The earlier two runs completed it.
+    That failure shows up in about 1 run in 10 across the evals. It is a reliability gap in the live product too (the person sees "the AI model gave an answer we could not use") and is listed under future enhancements.
+  - Read the held-out numbers with care. The 40 of 40 in the first re-run was optimistic: I had read that set's misses before writing the checklist, and one run is noisy. 30 of 34 is the fairer picture. The first 10 are the better check that nothing got worse, and nothing did.
 - Correction: I first blamed the failed reruns on the per-minute token limit. A direct probe showed it was the daily
   quota (200,000 tokens, 199,605 used after the baseline and two reruns the same day). Prompt size matters less
   than I said, but every full run of one set costs about 80,000 tokens, so plan about two sets a day.
@@ -418,7 +424,7 @@ are "decided, not built yet".
     The site address comes from `NEXT_PUBLIC_SITE_URL` and defaults to https://unwafffle.com.
   - A copy-rules test scans components, pages and the registry for em dashes and for words that would sound like legal advice or a verdict.
     Another test checks that the redaction tool's files import no API client and mention no `/api/` route.
-- Found while testing: Next 16 with Cache Components keeps the page you left hidden in the browser, with its state. For a document tool that
+- Found while testing (Cache Components are now off, see D21; the cleanup stays as a safeguard): Next 16 with Cache Components keeps the page you left hidden in the browser, with its state. For a document tool that
   would keep the original text in memory after the person walks away, and bring an old document back when they return. Both tools now clear
   themselves when the page is left (a layout-effect cleanup, the pattern in the Next docs). A browser test covers it.
 - The footer has no year in the copyright line on purpose. A server component that reads the date would stop being static under Cache Components.
@@ -483,7 +489,7 @@ are "decided, not built yet".
     An unknown balance never blocks anyone. With payments off (the default) the site behaves exactly as before.
 - Options for the seam: (a) call Stripe straight from the checkout page, (b) a provider interface with a not-configured default. Chosen: (b).
   It keeps the screens honest today, makes the switch testable, and keeps Stripe's SDK out of everything else.
-- Known quirk: with Cache Components and partial prefetching, the first request to an unknown plan URL (for example `/checkout/gold`) returns status 200 with the
+- Known quirk (fixed in D21, when Cache Components were turned off; kept here for the record): with Cache Components and partial prefetching, the first request to an unknown plan URL (for example `/checkout/gold`) returns status 200 with the
   not-found page and a noindex tag, and later requests return 404. Real people never see it. A proxy could fix the status, but a proxy may not run on
   Cloudflare Workers, so it is left alone for now.
 - Plan for accounts and Stripe (not built, no database, accounts or webhooks exist yet):
@@ -497,7 +503,74 @@ are "decided, not built yet".
 - Open questions for the owner: the final prices and allowances, refund terms, whether tax is added at payment, and where the small store should live (it depends on the hosting move).
 - Status: built and checked in a real browser with payments off, and with payments on using the mock provider.
 
+## D21. Hosting on Cloudflare Workers, and turning Cache Components off
+
+- Problem: the owner is moving hosting to Cloudflare. Next.js on Workers goes through the OpenNext adapter, and an earlier search found conflicting reports
+  about Next 16 with Cache Components there. I tested it instead of trusting the reports.
+- What I did: built the project with `@opennextjs/cloudflare` 1.20.19 (its peer range accepts Next 16.4.5 and newer, this app is on 16.4.6) and ran the
+  result in the real Workers runtime on my machine with `wrangler dev`.
+- Results:
+  - With Cache Components on (the old config): the build finishes but prints "Cache Components are not fully supported on Cloudflare yet", and in the runtime every
+    page returns a 500 with "the Worker's code had hung". Only the API routes work. This matches the open issues I found.
+  - With Cache Components and partial prefetching off: the build is clean, and every page, every API route and the static files work. The browser suites (288 checks: home,
+    both tools, reading a PDF in the browser with `unpdf`, pricing, checkout, the abuse checks) all pass against the Worker. A call to Groq from the Worker reached Groq (a 401, because the test key
+    was a stand-in), and a real check against Cloudflare's Turnstile service from the Worker worked.
+  - The built Worker is 5.7 MB, 1.6 MB compressed, under the 3 MB limit for the free plan.
+- Options: (a) keep Cache Components and host on Vercel or a Node server, (b) Cloudflare with Cache Components off, (c) wait for the adapter to support them.
+  Chosen: (b), since Cloudflare is the plan and the app uses nothing Cache Components add (no `"use cache"`).
+- What changes with them off:
+  - Nothing the app does today is lost. An unknown checkout plan now returns a real 404 on the first request, which fixes the quirk noted in D20.
+  - The contract tool page can be marked `force-dynamic`, so the kill switch and the human check settings are read on every visit and take effect without a redeploy.
+  - Next no longer keeps hidden pages alive, so the clear-on-leaving cleanup from D17 is not strictly needed. I kept it as a safeguard in case the flag comes back.
+  - The header still reads `PAYMENTS_ENABLED` when the site is built, so changing it needs a new build.
+- Not verified: an actual deploy to Cloudflare's network, and a real Groq call from a Worker with a real key. The free Workers plan's processor-time limit looks too small for page rendering, so use a
+  paid plan (check Cloudflare's limits page). See docs/deploy-cloudflare.md.
+- Status: built and tested locally on Workers. The first real deploy is the next test.
+
+## D22. Limits against abuse
+
+- Problem: the analysis route spends real money and the free AI quota, and nothing stopped one visitor, or a script, from using it all.
+- What was built:
+  - A guard (`src/lib/abuse/guard.ts`) runs before the costly routes and never reads the body. Order: kill switch, per-address rate limit, human check.
+  - Rate limits per address: analysis 3 a minute, questions 15, checkout 10. On Cloudflare they use the Workers Rate Limiting binding, shared by every copy of the Worker (I checked
+    the binding, not the in-memory fallback, is what runs there). Elsewhere they use a counter in memory, which only counts what one running copy sees, so it is a best effort on hosts with many short-lived copies.
+    A rule in the Cloudflare dashboard in front of the Worker is better still and is in the deploy guide.
+  - The address comes from `cf-connecting-ip` (Cloudflare sets it, a visitor cannot forge it), then `x-real-ip`, then the first `x-forwarded-for`. With none, everyone shares one bucket.
+  - Cloudflare Turnstile on starting an analysis, on when `TURNSTILE_SECRET_KEY` is set. The browser sends the token in a header, the server asks Cloudflare, and it fails closed: if Cloudflare cannot be reached the answer is no.
+    If only the secret is set (no site key), the page says analysis is paused instead of quietly running without the check. Tested with Cloudflare's published test keys for pass and fail.
+  - The maximum size of a document is the existing token cap (D24).
+  - The kill switch (`LIVE_ANALYSIS=off`) is kept and is checked first, so it does not use up anyone's rate limit.
+- Options for questions: (a) rate limit only, (b) also require a signed pass issued after a successful analysis. Chosen: (a). A bot gains little from questions about text it already holds, and (b) needs a signing secret
+  and expiry handling. Revisit if abuse shows up.
+- The real cap on spending is the Groq spending cap, which only the owner can set. The limits above reduce how fast a single visitor can reach it.
+- Status: built, unit tested, and checked in a browser on Node and on the Workers runtime.
+
+## D23. Security headers and the content security policy
+
+- Problem: the site had no security headers.
+- Options for scripts: (a) a strict policy with a fresh nonce on each request, which needs a proxy and makes every page render on each request (the Next docs say it cannot be combined with
+  partial prerendering, and a Node proxy may not run on Workers), (b) hashes of every inline script, which breaks on each build, (c) allow inline scripts and make everything else tight.
+  Chosen: (c), because it keeps pages static and fast and works the same on every host.
+- The policy (`src/lib/security-headers.ts`): everything from this site only, plus Cloudflare's Turnstile for scripts, frames and connections; no framing (`frame-ancestors 'none'`); no plugins; forms and the base address
+  limited to this site; workers allowed from this site and from `blob:` so the PDF reader works; no `unsafe-eval` in production.
+- The weakness is `'unsafe-inline'` for scripts. What makes up for it: the code never renders raw HTML, uses eval or writes with `document.write` (a test scans the source), the only script it ever loads is Turnstile's, and the
+  other directives are tight. A nonce policy can be added later if pages become dynamic anyway.
+- Other headers: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a `Permissions-Policy` that switches off camera, microphone, location and payment, and
+  `Strict-Transport-Security` for a year without preload or subdomains (the owner's call).
+- Logs and trackers: the app loads no analytics or error-tracking scripts and logs only error names. `observability` is off in `wrangler.jsonc`. `scripts/prepublic-check.ts` now fails if a POST route lacks the guard, if any
+  logging mentions request data, if a tracker appears in the code or packages, or if the Worker config switches logging on.
+- Status: built. 288 browser checks ran with the policy on and recorded no violations, including reading a PDF and the Turnstile widget.
+
+## D24. Size limits from the environment
+
+- Problem: the 7-page limit came from the free AI tier (8,000 tokens a minute) and was written into the code.
+- Built: `MAX_DOCUMENT_TOKENS` (default 2000, about 7 pages), `MAX_PAGES` (40) and `MAX_UPLOAD_MB` (4), read in `src/lib/limits.ts`. The server reads them at request time. The browser also checks pages and file size early, so it reads
+  `NEXT_PUBLIC_MAX_PAGES` and `NEXT_PUBLIC_MAX_UPLOAD_MB`, fixed at build, and the guide says to set both when raising a limit. Each value is clamped to a ceiling so a typo cannot remove the protection, bad values fall back to the default, and the request body and clause caps scale with the limit.
+- Caution: raising `MAX_DOCUMENT_TOKENS` on the free tier will hit the tokens-a-minute limit instead. Raise it only after moving to a paid plan, then re-run the evals.
+- Status: built and unit tested, including that a raised limit lets a larger document through and the ceiling still holds.
+
 ## Future enhancements
+- Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.
 - A labelled local mode (for example Ollama) for real documents, and better redaction.
 - Allow a quote written with "..." by verifying each piece separately, in order, in the
