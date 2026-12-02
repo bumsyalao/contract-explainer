@@ -1,4 +1,5 @@
 import type { LlmProvider } from "@/lib/llm/types";
+import { DEFAULT_LIMITS, getLimits } from "@/lib/limits";
 import { maskForModel } from "@/lib/safety/mask";
 import type { Clause } from "@/lib/segment/segment";
 import { callAndParse, type CallStats } from "./call";
@@ -19,11 +20,11 @@ import {
  * number of flags, so we keep headroom: 2000 estimated document tokens is
  * about 7 pages of plain text. Tune after more live runs.
  */
-export const MAX_DOCUMENT_TOKENS = 2000;
+export const MAX_DOCUMENT_TOKENS = DEFAULT_LIMITS.maxDocumentTokens;
 
 export class DocumentTooLongError extends Error {
   constructor(public estimatedTokens: number) {
-    super("This contract is too long for the free model limits. Try a shorter one or fewer pages.");
+    super("This contract is too long for the current limits. Try a shorter one or fewer pages.");
     this.name = "DocumentTooLongError";
   }
 }
@@ -48,7 +49,7 @@ export async function analyze(provider: LlmProvider, clauses: Clause[]): Promise
   // Callers keep verifying against the original clauses, so nothing planted can be cited.
   const prompt = renderDocument(maskForModel(clauses));
   const estimated = estimateTokens(prompt);
-  if (estimated > MAX_DOCUMENT_TOKENS) throw new DocumentTooLongError(estimated);
+  if (estimated > getLimits().maxDocumentTokens) throw new DocumentTooLongError(estimated);
 
   const keyTerms = await callAndParse(provider, KEY_TERMS_SYSTEM, prompt, KeyTermsSchema);
   const flags = await callAndParse(provider, RISK_FLAGS_SYSTEM, prompt, RiskFlagsSchema);

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { extractPages } from "@/lib/pdf/extract";
@@ -117,6 +117,23 @@ describe("analyze", () => {
     const mock = new MockProvider(() => goodFlags);
     await expect(analyze(mock, huge)).rejects.toBeInstanceOf(DocumentTooLongError);
     expect(mock.calls).toHaveLength(0);
+  });
+
+  it("lets a larger document through when MAX_DOCUMENT_TOKENS is raised, and still has a ceiling", async () => {
+    const big = [{ id: "1", page: 1, start: 0, end: 1, text: "x".repeat(MAX_DOCUMENT_TOKENS * 4 * 3) }];
+    vi.stubEnv("MAX_DOCUMENT_TOKENS", String(MAX_DOCUMENT_TOKENS * 4));
+    try {
+      const mock = new MockProvider((req) => (req.system === KEY_TERMS_SYSTEM ? goodKeyTerms : goodFlags));
+      await expect(analyze(mock, big)).resolves.toBeDefined();
+      expect(mock.calls).toHaveLength(2);
+      vi.stubEnv("MAX_DOCUMENT_TOKENS", "999999999");
+      const huge = [{ id: "1", page: 1, start: 0, end: 1, text: "x".repeat(61_000 * 4) }];
+      const refused = new MockProvider(() => goodFlags);
+      await expect(analyze(refused, huge)).rejects.toBeInstanceOf(DocumentTooLongError);
+      expect(refused.calls).toHaveLength(0);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("hides AI-directed text from the model, and keeps it out of the system prompt", async () => {

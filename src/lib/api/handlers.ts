@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_PAGES } from "@/lib/pdf/pages";
+import { getLimits, maxBodyBytes, maxClauses, type Limits } from "@/lib/limits";
 import type { LlmProvider } from "@/lib/llm/types";
 import { answerQuestion, validateQuestion } from "@/lib/qa/answer";
 import { isVerdictQuestion } from "@/lib/qa/verdict";
@@ -19,23 +19,22 @@ function errorResponse(err: unknown): Response {
 }
 
 /** The browser sends the clauses back with each question, because the server stores nothing. */
-const AskBodySchema = z.object({
-  question: z.string(),
-  clauses: z
-    .array(
-      z.object({
-        id: z.string().min(1).max(40),
-        page: z.number().int().min(1).max(MAX_PAGES),
-        start: z.number().int().min(0),
-        end: z.number().int().min(0),
-        text: z.string().min(1).max(20_000),
-      }),
-    )
-    .min(1)
-    .max(300),
-});
-
-const MAX_ASK_BODY_BYTES = 256 * 1024;
+const askBodySchema = (limits: Limits) =>
+  z.object({
+    question: z.string(),
+    clauses: z
+      .array(
+        z.object({
+          id: z.string().min(1).max(40),
+          page: z.number().int().min(1).max(limits.maxPages),
+          start: z.number().int().min(0),
+          end: z.number().int().min(0),
+          text: z.string().min(1).max(20_000),
+        }),
+      )
+      .min(1)
+      .max(maxClauses(limits)),
+  });
 
 export async function handleAsk(
   req: Request,
@@ -44,10 +43,12 @@ export async function handleAsk(
 ): Promise<Response> {
   try {
     if (!live()) throw new LiveDisabledError();
+    const limits = getLimits();
+    const maxBytes = maxBodyBytes(limits);
     const declared = Number(req.headers.get("content-length") ?? "0");
-    if (declared > MAX_ASK_BODY_BYTES) throw new BadRequestError("That request is too large.");
+    if (declared > maxBytes) throw new BadRequestError("That request is too large.");
     const text = await req.text();
-    if (text.length > MAX_ASK_BODY_BYTES) throw new BadRequestError("That request is too large.");
+    if (text.length > maxBytes) throw new BadRequestError("That request is too large.");
 
     let json: unknown;
     try {
@@ -55,7 +56,7 @@ export async function handleAsk(
     } catch {
       throw new BadRequestError("Please send a question and the document clauses as JSON.");
     }
-    const parsed = AskBodySchema.safeParse(json);
+    const parsed = askBodySchema(limits).safeParse(json);
     if (!parsed.success) throw new BadRequestError("Please send a question and the document clauses as JSON.");
     if (parsed.data.question.length > MAX_QUESTION_CHARS * 4) {
       // Cheap early guard. answerQuestion applies the exact limit.
@@ -83,14 +84,13 @@ export async function handleAsk(
  * this path. Pages must be numbered 1, 2, 3 and so on, and are trimmed here so the pages we
  * analyse are exactly the pages we send back.
  */
-const AnalyzeTextBodySchema = z.object({
-  pages: z
-    .array(z.object({ page: z.number().int().min(1).max(MAX_PAGES), text: z.string().max(60_000) }))
-    .min(1)
-    .max(MAX_PAGES),
-});
-
-const MAX_TEXT_BODY_BYTES = 512 * 1024;
+const analyzeTextBodySchema = (limits: Limits) =>
+  z.object({
+    pages: z
+      .array(z.object({ page: z.number().int().min(1).max(limits.maxPages), text: z.string().max(60_000) }))
+      .min(1)
+      .max(limits.maxPages),
+  });
 
 export async function handleAnalyzeText(
   req: Request,
@@ -99,10 +99,12 @@ export async function handleAnalyzeText(
 ): Promise<Response> {
   try {
     if (!live()) throw new LiveDisabledError();
+    const limits = getLimits();
+    const maxBytes = maxBodyBytes(limits);
     const declared = Number(req.headers.get("content-length") ?? "0");
-    if (declared > MAX_TEXT_BODY_BYTES) throw new BadRequestError("That text is too large.");
+    if (declared > maxBytes) throw new BadRequestError("That text is too large.");
     const raw = await req.text();
-    if (raw.length > MAX_TEXT_BODY_BYTES) throw new BadRequestError("That text is too large.");
+    if (raw.length > maxBytes) throw new BadRequestError("That text is too large.");
 
     let json: unknown;
     try {
@@ -110,7 +112,7 @@ export async function handleAnalyzeText(
     } catch {
       throw new BadRequestError("Please send the document pages as JSON.");
     }
-    const parsed = AnalyzeTextBodySchema.safeParse(json);
+    const parsed = analyzeTextBodySchema(limits).safeParse(json);
     if (!parsed.success) throw new BadRequestError("Please send the document pages as JSON.");
 
     const pages = parsed.data.pages.map((p) => ({ page: p.page, text: p.text.trim() }));

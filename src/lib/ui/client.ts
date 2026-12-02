@@ -1,8 +1,9 @@
 import type { AnalyzeResponse, ApiErrorCode, AskResponse, SampleResponse } from "@/lib/api/types";
 import type { Page } from "@/lib/pdf/pages";
 import type { Clause } from "@/lib/segment/segment";
+import { TURNSTILE_HEADER } from "@/lib/abuse/turnstile";
 
-export { checkFile, MAX_UPLOAD_MB } from "./file-check";
+export { checkFile, uploadLimitMb } from "./file-check";
 
 export class ApiClientError extends Error {
   constructor(
@@ -42,11 +43,11 @@ async function send(input: string, init?: RequestInit): Promise<Response> {
  * Send already-redacted text pages for analysis. The original PDF and the original text never
  * leave the browser: only the pages passed here are sent.
  */
-export async function analyzeText(pages: Page[]): Promise<AnalyzeResponse> {
+export async function analyzeText(pages: Page[], humanToken?: string | null): Promise<AnalyzeResponse> {
   return parse<AnalyzeResponse>(
     await send("/api/analyze-text", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", ...(humanToken ? { [TURNSTILE_HEADER]: humanToken } : {}) },
       body: JSON.stringify({ pages }),
     }),
   );

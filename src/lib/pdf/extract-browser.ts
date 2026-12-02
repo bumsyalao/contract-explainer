@@ -5,7 +5,8 @@
  * Parsing happens on the page's main thread (no worker), so it has a timeout, and it needs a
  * recent browser: the parser uses the Iterator global, which older browsers lack.
  */
-import { assertReadablePages, ExtractError, MAX_BYTES, MAX_PAGES, type Page } from "./pages";
+import { publicLimits } from "@/lib/limits";
+import { assertReadablePages, ExtractError, type Page } from "./pages";
 
 /** A problem with this browser or this read, as opposed to a problem with the file. */
 export class BrowserReadError extends Error {
@@ -19,8 +20,9 @@ export class BrowserReadError extends Error {
 }
 
 export async function extractPagesInBrowser(file: File, opts: { timeoutMs?: number } = {}): Promise<Page[]> {
-  if (file.size > MAX_BYTES) {
-    throw new ExtractError("TOO_LARGE", `That file is larger than ${MAX_BYTES / 1024 / 1024} MB. Try a smaller PDF.`);
+  const maxMb = publicLimits().maxUploadMb;
+  if (file.size > maxMb * 1024 * 1024) {
+    throw new ExtractError("TOO_LARGE", `That file is larger than ${maxMb} MB. Try a smaller PDF.`);
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-") {
@@ -41,8 +43,9 @@ export async function extractPagesInBrowser(file: File, opts: { timeoutMs?: numb
     } catch {
       throw new ExtractError("NOT_A_PDF", "We could not read that PDF. It may be damaged or password protected.");
     }
-    if (pdf.numPages > MAX_PAGES) {
-      throw new ExtractError("TOO_MANY_PAGES", `That PDF has ${pdf.numPages} pages. The limit is ${MAX_PAGES}.`);
+    const maxPages = publicLimits().maxPages;
+    if (pdf.numPages > maxPages) {
+      throw new ExtractError("TOO_MANY_PAGES", `That PDF has ${pdf.numPages} pages. The limit is ${maxPages}.`);
     }
     const { text } = await extractText(pdf, { mergePages: false });
     const pages = text.map((t, i) => ({ page: i + 1, text: t.trim() }));

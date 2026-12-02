@@ -1,6 +1,7 @@
 import { callAndParse, type CallStats } from "@/lib/analysis/call";
 import { normalizeClauseId } from "@/lib/analysis/clause-id";
-import { DocumentTooLongError, MAX_DOCUMENT_TOKENS } from "@/lib/analysis/analyze";
+import { DocumentTooLongError } from "@/lib/analysis/analyze";
+import { getLimits } from "@/lib/limits";
 import { estimateTokens, renderDocument } from "@/lib/analysis/prompts";
 import type { LlmProvider } from "@/lib/llm/types";
 import { holdBackForeign, isOnlyForeign } from "@/lib/safety/foreign-text";
@@ -84,7 +85,7 @@ export async function answerQuestion(
 
   // The document is the big part of the prompt, so budget on it alone.
   const estimated = estimateTokens(renderDocument(masked, "x"));
-  if (estimated > MAX_DOCUMENT_TOKENS) throw new DocumentTooLongError(estimated);
+  if (estimated > getLimits().maxDocumentTokens) throw new DocumentTooLongError(estimated);
 
   const { data, stats } = await callAndParse(
     provider,
