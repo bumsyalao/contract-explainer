@@ -193,7 +193,8 @@ because I read their misses while writing the checklist. Details and caveats are
 ## What it cannot do (yet)
 
 - **Long documents.** The free AI tier allows about 8,000 tokens a minute, so I cap
-  documents at roughly 7 pages and 4 MB. Longer ones get a clear message.
+  documents at roughly 7 pages and 4 MB by default. Longer ones get a clear message. The limits are settings
+  (`MAX_DOCUMENT_TOKENS`, `MAX_PAGES`, `MAX_UPLOAD_MB`), so a paid plan can raise them.
 - **Scanned PDFs.** No OCR yet.
 - **Real contracts.** I wanted a local mode for private documents, but the models I would
   run locally do not fit on my machine, so even redacted text goes to a hosted AI service.
@@ -249,6 +250,27 @@ npm run typecheck && npm run lint
    provider is connected yet, so nothing can be bought. To see the paywall on your own machine, run
    `PAYMENTS_ENABLED=on BILLING_PROVIDER=mock BILLING_MOCK_CREDITS=0 npm run dev`. The mock is ignored in production builds.
 
+## Deploying to Cloudflare
+
+The app also runs on Cloudflare Workers. I tested it in the Workers runtime on my machine, but I have not
+deployed it there yet. The full guide is in [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md). Cache Components are
+off in `next.config.ts` because they do not work on Workers yet (DECISIONS.md, D21).
+
+### My checklist before real documents
+
+These are things only I can do. None of them is done until I tick it.
+
+- [ ] Move to a paid Groq plan, and set a spending cap in the Groq console.
+- [ ] Switch on zero data retention in Groq's Data Controls, and save the data processing agreement.
+- [ ] Use a Workers Paid plan on Cloudflare (the free plan's processor time looks too small for page rendering).
+- [ ] Create the Turnstile widget, set `TURNSTILE_SITE_KEY` and `wrangler secret put TURNSTILE_SECRET_KEY`.
+- [ ] `wrangler secret put GROQ_API_KEY`, and set `NEXT_PUBLIC_SITE_URL=https://unwafffle.com` for the build.
+- [ ] Add the custom domain `unwafffle.com` to the Worker, turn on Always Use HTTPS, and add the WAF rate-limiting rule.
+- [ ] Check the email address on the Contact page receives mail.
+- [ ] Get the terms, privacy and disclaimer pages written, and replace the "being prepared" placeholders.
+- [ ] Raise the size limits only after the paid plan is on (`MAX_DOCUMENT_TOKENS`, `MAX_PAGES`, and the `NEXT_PUBLIC_` copies).
+- [ ] Re-run the evals on the paid key (`npx tsx evals/run.ts --provider groq-large`, then `evals/report.ts`) and read the results.
+
 ## Privacy
 
 - **Your PDF is read on your device.** The original file and its text never reach my server.
@@ -275,6 +297,9 @@ npm run typecheck && npm run lint
 | `src/lib/qa` | the question box |
 | `src/lib/llm` | model wrapper (Groq, plus an optional Gemini adapter) |
 | `src/app/api`, `src/lib/api` | the routes, errors and the sample |
+| `src/lib/abuse` | per-address rate limits, the human check and the guard in front of the costly routes |
+| `src/lib/limits.ts`, `src/lib/security-headers.ts` | size limits from the environment, and the security headers |
+| `docs` | the Cloudflare deploy guide |
 | `src/lib/tools` | the tool registry: one list behind the home page, menu and footer |
 | `src/components`, `src/components/shell` | the tools' interfaces, and the shared header and footer |
 | `src/app/tools` | one page per live tool |
