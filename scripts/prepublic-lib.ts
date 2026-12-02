@@ -83,3 +83,50 @@ export function splitDiffByFile(diff: string): { path: string; text: string }[] 
   }
   return chunks;
 }
+
+// ------------------------------------------------------------------ routes, logging, trackers
+
+/**
+ * API routes that accept a POST must call guardRequest (rate limit, kill switch, human check) before
+ * doing anything. Takes the route files as {path, text}. Returns the paths that do not.
+ */
+export function findUnguardedRoutes(files: { path: string; text: string }[]): string[] {
+  return files
+    .filter((f) => /\/route\.ts$/.test(f.path) && /export\s+(async\s+)?function\s+POST\b/.test(f.text) && !/\bguardRequest\(/.test(f.text))
+    .map((f) => f.path);
+}
+
+/**
+ * Logging that could capture a document: any console.log, info or debug call, and any console call
+ * that mentions a request, a body, text, pages, clauses or a question. The one allowed pattern is
+ * logging an error's name through describeForLog or `.name`.
+ */
+export function findRiskyLogging(text: string): Finding[] {
+  const out: Finding[] = [];
+  text.split("\n").forEach((line, i) => {
+    const m = /console\.(log|info|debug|warn|error|trace|dir)\s*\(/.exec(line);
+    if (!m) return;
+    const args = line.slice(m.index);
+    if (m[1] !== "error" && m[1] !== "warn") out.push({ kind: `console.${m[1]}`, line: i + 1, text: line.trim().slice(0, 60) });
+    else if (/\b(body|req|request|text|pages|clauses|question|raw|json|document)\b/i.test(args.replace(/describeForLog\([^)]*\)/g, "").replace(/\.name\b/g, ""))) {
+      out.push({ kind: "console call that may include request data", line: i + 1, text: line.trim().slice(0, 60) });
+    }
+  });
+  return out;
+}
+
+const TRACKERS = /sentry|datadog|logrocket|posthog|mixpanel|segment\.|hotjar|fullstory|google-analytics|googletagmanager|gtag\(|plausible|@vercel\/analytics|@vercel\/speed-insights|amplitude|clarity\.ms/i;
+
+/** Analytics or error-tracking code or packages, which could see page content or request bodies. */
+export function findTrackers(texts: { path: string; text: string }[]): string[] {
+  return texts.filter((f) => TRACKERS.test(f.text)).map((f) => f.path);
+}
+
+/** Problems in wrangler.jsonc: logging switched on, or a missing rate limiter for a limited route. */
+export function wranglerProblems(text: string): string[] {
+  const code = text.replace(/\/\/.*$/gm, "");
+  const problems: string[] = [];
+  if (/"observability"\s*:\s*\{[^}]*"enabled"\s*:\s*true/.test(code)) problems.push("Workers Logs are switched on");
+  for (const name of ["ANALYZE_LIMITER", "ASK_LIMITER", "CHECKOUT_LIMITER"]) if (!code.includes(`"${name}"`)) problems.push(`no ${name} rate limiter`);
+  return problems;
+}

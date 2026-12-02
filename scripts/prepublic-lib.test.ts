@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { findPersonalData, findSecrets, hasDemoLink, hasEmDash, SECRET_FIXTURE_FILES, splitDiffByFile } from "./prepublic-lib";
+import {
+  findPersonalData,
+  findRiskyLogging,
+  findSecrets,
+  findTrackers,
+  findUnguardedRoutes,
+  hasDemoLink,
+  hasEmDash,
+  SECRET_FIXTURE_FILES,
+  splitDiffByFile,
+  wranglerProblems,
+} from "./prepublic-lib";
 
 describe("findSecrets", () => {
   it("catches real-looking keys and never prints them", () => {
@@ -78,5 +89,54 @@ describe("splitDiffByFile and fixtures", () => {
     expect(SECRET_FIXTURE_FILES.has("src/lib/redact/fixtures.ts")).toBe(true);
     expect(SECRET_FIXTURE_FILES.has("src/a.ts")).toBe(false);
     expect(SECRET_FIXTURE_FILES.size).toBe(2);
+  });
+});
+
+describe("findUnguardedRoutes", () => {
+  const route = (text: string, path = "src/app/api/x/route.ts") => [{ path, text }];
+  it("flags a POST route that does not call guardRequest", () => {
+    expect(findUnguardedRoutes(route("export async function POST(r: Request) { return handle(r); }"))).toEqual(["src/app/api/x/route.ts"]);
+  });
+  it("accepts a guarded POST route, and ignores GET-only routes and other files", () => {
+    expect(findUnguardedRoutes(route("export async function POST(r: Request) { const s = await guardRequest(r, 'ask'); return s; }"))).toEqual([]);
+    expect(findUnguardedRoutes(route("export async function GET() { return Response.json({}); }"))).toEqual([]);
+    expect(findUnguardedRoutes([{ path: "src/lib/x.ts", text: "export function POST() {}" }])).toEqual([]);
+  });
+});
+
+describe("findRiskyLogging", () => {
+  it("flags console.log, info and debug", () => {
+    expect(findRiskyLogging('console.log("hi")').map((f) => f.kind)).toEqual(["console.log"]);
+    expect(findRiskyLogging("console.debug(x)")).toHaveLength(1);
+  });
+  it("flags an error or warn call that mentions request data", () => {
+    expect(findRiskyLogging("console.error(`failed ${body}`)")).toHaveLength(1);
+    expect(findRiskyLogging("console.warn(req.url)")).toHaveLength(1);
+  });
+  it("allows logging only an error's name", () => {
+    expect(findRiskyLogging("console.error(`[api] ${describeForLog(err)}`)")).toEqual([]);
+    expect(findRiskyLogging("console.error(`[billing] ${err instanceof Error ? err.name : 'error'}`)")).toEqual([]);
+    expect(findRiskyLogging("console.error('[billing] provider returned an unsafe redirect')")).toEqual([]);
+  });
+});
+
+describe("findTrackers", () => {
+  it("finds analytics and error trackers", () => {
+    const hits = findTrackers([
+      { path: "package.json", text: '"@sentry/nextjs": "1"' },
+      { path: "a.tsx", text: "gtag('config')" },
+      { path: "b.tsx", text: "fine" },
+    ]);
+    expect(hits).toEqual(["package.json", "a.tsx"]);
+  });
+});
+
+describe("wranglerProblems", () => {
+  const ok = '{ "observability": { "enabled": false }, "ratelimits": [{"name":"ANALYZE_LIMITER"},{"name":"ASK_LIMITER"},{"name":"CHECKOUT_LIMITER"}] }';
+  it("is quiet for a good config", () => expect(wranglerProblems(ok)).toEqual([]));
+  it("flags logging switched on and missing limiters, and ignores comments", () => {
+    expect(wranglerProblems(ok.replace("false", "true"))).toEqual(["Workers Logs are switched on"]);
+    expect(wranglerProblems('{ "ratelimits": [] }')).toHaveLength(3);
+    expect(wranglerProblems(`// "enabled": true\n${ok}`)).toEqual([]);
   });
 });
