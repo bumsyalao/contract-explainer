@@ -9,7 +9,7 @@ export default function Home() {
       <section className="home" aria-labelledby="hero-heading">
         <div className="home__hero">
           <h1 className="home__title" id="hero-heading">
-            Plain English for the documents you sign
+            Every tool you need to understand what you sign
           </h1>
           <p className="home__lede">Explanations in plain language, with every point quoted from your own document.</p>
         </div>

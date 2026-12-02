@@ -12,7 +12,7 @@ export const CATEGORIES = [
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
-export type IconId = "explain" | "redact" | "compare" | "calendar" | "questions" | "clause" | "summary";
+export type IconId = "explain" | "redact" | "compare" | "questions" | "revise" | "script";
 
 export type Tool = {
   id: string;
@@ -63,16 +63,6 @@ export const TOOLS: Tool[] = [
     willDo: "Upload two versions and get the changes that matter, each one quoted from both drafts.",
   },
   {
-    id: "key-dates",
-    name: "Key dates and deadlines",
-    shortDescription: "Pull out every date and notice period, and add them to your calendar.",
-    category: "prepare",
-    status: "coming_soon",
-    href: "/tools/key-dates",
-    icon: "calendar",
-    willDo: "List the dates, deadlines and notice periods in a document, with the exact words, and export them to a calendar.",
-  },
-  {
     id: "questions-before-signing",
     name: "Questions to ask before signing",
     shortDescription: "Plain questions to raise with the other side, drawn from flagged clauses.",
@@ -83,24 +73,24 @@ export const TOOLS: Tool[] = [
     willDo: "Turn the clauses worth a second look into questions you can ask the other side.",
   },
   {
-    id: "explain-clause",
-    name: "Explain one clause",
-    shortDescription: "Paste a single clause and see what it says in plain language.",
-    category: "understand",
+    id: "revision-suggestions",
+    name: "Revision suggestions",
+    shortDescription: "Suggested wording changes for clauses you want to raise with the other side.",
+    category: "prepare",
     status: "coming_soon",
-    href: "/tools/explain-clause",
-    icon: "clause",
-    willDo: "Paste one clause and get a plain explanation of what it says.",
+    href: "/tools/revision-suggestions",
+    icon: "revise",
+    willDo: "Suggests alternative wording for the clauses worth a second look, as options you can take to the other side.",
   },
   {
-    id: "plain-summary",
-    name: "Plain summary",
-    shortDescription: "A one-page summary of a document that you can share.",
-    category: "understand",
+    id: "negotiation-scripts",
+    name: "Negotiation scripts",
+    shortDescription: "Short, polite wording for raising a clause with the other side.",
+    category: "prepare",
     status: "coming_soon",
-    href: "/tools/plain-summary",
-    icon: "summary",
-    willDo: "A one-page summary of the key terms, each point quoted from the document, ready to share.",
+    href: "/tools/negotiation-scripts",
+    icon: "script",
+    willDo: "Gives you plain wording for raising a flagged clause, ready for an email or a call.",
   },
 ];
 

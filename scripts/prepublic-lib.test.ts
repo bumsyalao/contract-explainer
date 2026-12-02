@@ -47,7 +47,7 @@ describe("findPersonalData", () => {
     expect(f.map((x) => x.text)).toEqual(["a@gmail.com"]);
   });
   it("allows the site's public contact address and no other address at that domain", () => {
-    expect(findPersonalData("write to info@unwafffle.com")).toEqual([]);
+    expect(findPersonalData("write to support@unwafffle.com")).toEqual([]);
     expect(findPersonalData("write to jo@unwafffle.com").map((x) => x.text)).toEqual(["jo@unwafffle.com"]);
   });
   it("allows the example IP address ranges and flags any other IP address", () => {

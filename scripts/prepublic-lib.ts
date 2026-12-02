@@ -34,7 +34,7 @@ export function findSecrets(text: string): Finding[] {
 }
 
 /** Addresses that are meant to be public: the site's contact address, and no-reply and example addresses. */
-const SAFE_EMAIL = /@(example\.(com|org|net)|users\.noreply\.github\.com)$|^noreply@anthropic\.com$|^info@unwafffle\.com$/i;
+const SAFE_EMAIL = /@(example\.(com|org|net)|users\.noreply\.github\.com)$|^noreply@anthropic\.com$|^support@unwafffle\.com$/i;
 
 /** The three address blocks reserved for examples (RFC 5737). Safe to put in tests and docs. */
 const DOCUMENTATION_IPV4 = /^(192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/;
