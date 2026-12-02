@@ -299,7 +299,7 @@ Still mine to do, before real documents:
 | `src/lib/llm` | model wrapper (Groq, plus an optional Gemini adapter) |
 | `src/app/api`, `src/lib/api` | the routes, errors and the sample |
 | `src/lib/abuse` | per-address rate limits, the human check and the guard in front of the costly routes |
-| `src/app/fonts.ts`, `src/design-system.test.ts` | the two fonts (Inter and Source Serif 4, self-hosted), and the test that allows only the eight type sizes |
+| `src/app/fonts.ts`, `src/app/home-font.ts`, `src/design-system.test.ts` | the fonts (Inter and Source Serif 4 everywhere, Fraunces for home page headings only, all self-hosted), and the test that allows only the eight type sizes |
 | `src/lib/limits.ts`, `src/lib/security-headers.ts` | size limits from the environment, and the security headers |
 | `docs` | the Cloudflare deploy guide |
 | `src/lib/tools` | the tool registry: one list behind the home page, menu and footer |
