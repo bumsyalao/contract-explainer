@@ -245,6 +245,9 @@ npm run typecheck && npm run lint
    then get the saved sample only, with no model calls, and can still use the redaction tool.
    The page reads this setting when the site is built, so after changing it, redeploy.
 4. In the Groq console, switch on zero data retention under Data Controls.
+5. Payments are off by default (`PAYMENTS_ENABLED=off`). The plans and checkout screens exist, but no payment
+   provider is connected yet, so nothing can be bought. To see the paywall on your own machine, run
+   `PAYMENTS_ENABLED=on BILLING_PROVIDER=mock BILLING_MOCK_CREDITS=0 npm run dev`. The mock is ignored in production builds.
 
 ## Privacy
 

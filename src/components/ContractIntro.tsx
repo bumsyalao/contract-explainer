@@ -1,6 +1,7 @@
 "use client";
 
 import { FileDrop } from "./FileDrop";
+import { OutOfCreditsPaywall } from "./billing/OutOfCreditsPaywall";
 
 type Props = {
   liveEnabled: boolean;
@@ -10,9 +11,11 @@ type Props = {
   onSample: () => void;
   /** Loads a made-up PDF full of made-up personal details, to try the redaction tool. */
   onExample: () => void;
+  /** Set only when payments are on and the person has no analyses left. */
+  outOfCredits?: boolean;
 };
 
-export function ContractIntro({ liveEnabled, loading, error, onFile, onSample, onExample }: Props) {
+export function ContractIntro({ liveEnabled, loading, error, onFile, onSample, onExample, outOfCredits = false }: Props) {
   return (
     <main className="landing">
       <div className="landing__copy">
@@ -47,12 +50,14 @@ export function ContractIntro({ liveEnabled, loading, error, onFile, onSample, o
               <button type="button" className="btn btn--primary" onClick={onSample}>
                 Try the sample contract
               </button>
-              <button type="button" className="btn btn--secondary" onClick={onExample}>
-                Try the redaction tool on an example
-              </button>
+              {!outOfCredits && (
+                <button type="button" className="btn btn--secondary" onClick={onExample}>
+                  Try the redaction tool on an example
+                </button>
+              )}
             </div>
 
-            <FileDrop onFile={onFile} note="Scanned documents are not supported yet." />
+            {outOfCredits ? <OutOfCreditsPaywall /> : <FileDrop onFile={onFile} note="Scanned documents are not supported yet." />}
 
             <p className="warning">
               <strong>Your PDF is read on your device first, and you choose what to redact.</strong> Only the redacted

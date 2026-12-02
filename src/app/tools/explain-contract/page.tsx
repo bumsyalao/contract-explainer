@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContractTool } from "@/components/ContractTool";
 import { isLiveEnabled } from "@/lib/api/live";
+import { paymentsEnabled } from "@/lib/billing/config";
 
 export const metadata: Metadata = {
   title: "Explain a contract",
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ContractTool liveEnabled={isLiveEnabled()} />;
+  return <ContractTool liveEnabled={isLiveEnabled()} paymentsEnabled={paymentsEnabled()} />;
 }

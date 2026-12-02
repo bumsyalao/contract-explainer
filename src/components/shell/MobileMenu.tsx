@@ -5,9 +5,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { GET_STARTED, NAV_LINKS } from "@/lib/site";
 import { TOOLS } from "@/lib/tools/registry";
+import { CreditBadge } from "../billing/CreditBadge";
 
 /** The whole navigation as one panel, for narrow screens. */
-export function MobileMenu() {
+export function MobileMenu({ showCredits = false }: { showCredits?: boolean }) {
   const pathname = usePathname();
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
@@ -37,6 +38,7 @@ export function MobileMenu() {
       </button>
       {open && (
         <nav className="mobile-menu__panel" id={id} aria-label="Menu">
+          {showCredits && <CreditBadge />}
           <h2 className="menu__heading">Tools</h2>
           <ul>
             {live.map((t) => (

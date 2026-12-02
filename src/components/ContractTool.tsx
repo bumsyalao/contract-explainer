@@ -4,6 +4,8 @@ import { useLayoutEffect, useState } from "react";
 import type { AnalyzeResponse, SampleResponse } from "@/lib/api/types";
 import type { LabelEntry, Redacted } from "@/lib/redact/redact";
 import { analyzeText, ApiClientError, loadSample } from "@/lib/ui/client";
+import { isOutOfCredits } from "@/lib/billing/paywall";
+import { useCredits } from "./billing/useCredits";
 import { ContractIntro } from "./ContractIntro";
 import { RedactionReview } from "./RedactionReview";
 import { ToolBar } from "./ToolBar";
@@ -26,8 +28,9 @@ type Result =
 const NONE: Result = { kind: "none", error: null, reviewError: null };
 
 /** Explain a contract: read on this device, redact, analyse the redacted text, ask questions. */
-export function ContractTool({ liveEnabled }: { liveEnabled: boolean }) {
+export function ContractTool({ liveEnabled, paymentsEnabled = false }: { liveEnabled: boolean; paymentsEnabled?: boolean }) {
   const doc = useDocumentReview();
+  const credits = useCredits(paymentsEnabled);
   const [result, setResult] = useState<Result>(NONE);
 
   // Leaving the page clears the result too (see useDocumentReview), so nothing lingers in hidden pages.
@@ -130,6 +133,7 @@ export function ContractTool({ liveEnabled }: { liveEnabled: boolean }) {
           onFile={onFile}
           onSample={onSample}
           onExample={onExample}
+          outOfCredits={isOutOfCredits(paymentsEnabled, credits)}
         />
       )}
     </div>

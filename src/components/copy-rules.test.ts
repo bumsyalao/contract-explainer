@@ -37,10 +37,10 @@ describe("copy rules", () => {
     }
   });
 
-  it("mentions legal advice only as a disclaimer", () => {
+  it("mentions legal advice only as a disclaimer, or as the question the FAQ answers with no", () => {
     for (const f of copyFiles) {
       const hits = readFileSync(f, "utf8").match(/.{0,12}legal advice/gi) ?? [];
-      for (const h of hits) expect(h.toLowerCase(), `${path.relative(root, f)}: ${h}`).toMatch(/not legal advice|is not legal advice/);
+      for (const h of hits) expect(h.toLowerCase(), `${path.relative(root, f)}: ${h}`).toMatch(/not legal advice|is not legal advice|is this legal advice/);
     }
   });
 });
