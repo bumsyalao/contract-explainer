@@ -32,7 +32,7 @@ const PATHS: Record<IconId, React.ReactNode> = {
   questions: (
     <>
       <path d="M5 5h14v10H11l-4 4v-4H5z" />
-      <path d="M10.5 9a1.6 1.6 0 1 1 2.3 1.4c-.6.3-.8.7-.8 1.2" />
+      <path d="M10.5 9a1.6,1.6 0 1,1 2.3,1.4c-.6.3-.8.7-.8,1.2" />
     </>
   ),
   clause: (

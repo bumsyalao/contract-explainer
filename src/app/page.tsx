@@ -1,18 +1,24 @@
-import { ToolGrid } from "@/components/ToolGrid";
+import { PremiumBlock } from "@/components/home/PremiumBlock";
+import { TrustSection } from "@/components/home/TrustSection";
+import { WorkYourWay } from "@/components/home/WorkYourWay";
+import { ToolBrowser } from "@/components/ToolBrowser";
 
 export default function Home() {
   return (
-    <main className="home">
-      <section className="home__hero">
-        <h1 className="home__title">Understand what you sign</h1>
-        <p className="home__lede">Tools that explain documents in plain language. Every point is quoted from your document.</p>
+    <main>
+      <section className="home" aria-labelledby="hero-heading">
+        <div className="home__hero">
+          <h1 className="home__title" id="hero-heading">
+            Plain English for the documents you sign
+          </h1>
+          <p className="home__lede">Explanations in plain language, with every point quoted from your own document.</p>
+        </div>
+        <h2 className="sr-only">Tools</h2>
+        <ToolBrowser />
       </section>
-      <section aria-labelledby="tools-heading" className="home__tools">
-        <h2 id="tools-heading" className="sr-only">
-          All tools
-        </h2>
-        <ToolGrid />
-      </section>
+      <WorkYourWay />
+      <TrustSection />
+      <PremiumBlock />
     </main>
   );
 }

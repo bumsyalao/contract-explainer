@@ -35,6 +35,10 @@ describe("findPersonalData", () => {
     const f = findPersonalData("a@gmail.com b@example.com noreply@anthropic.com 1+x@users.noreply.github.com");
     expect(f.map((x) => x.text)).toEqual(["a@gmail.com"]);
   });
+  it("allows the site's public contact address and no other address at that domain", () => {
+    expect(findPersonalData("write to info@unwafffle.com")).toEqual([]);
+    expect(findPersonalData("write to jo@unwafffle.com").map((x) => x.text)).toEqual(["jo@unwafffle.com"]);
+  });
   it("flags phone-like numbers but not dates or versions", () => {
     expect(findPersonalData("call +44 20 7946 0958 now").map((x) => x.kind)).toEqual(["phone-like number"]);
     expect(findPersonalData("made on 2026-04-02 with version 1.2.3.4567")).toEqual([]);

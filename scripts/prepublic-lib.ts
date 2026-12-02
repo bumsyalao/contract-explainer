@@ -33,7 +33,8 @@ export function findSecrets(text: string): Finding[] {
   return out;
 }
 
-const SAFE_EMAIL = /@(example\.(com|org|net)|users\.noreply\.github\.com)$|^noreply@anthropic\.com$/i;
+/** Addresses that are meant to be public: the site's contact address, and no-reply and example addresses. */
+const SAFE_EMAIL = /@(example\.(com|org|net)|users\.noreply\.github\.com)$|^noreply@anthropic\.com$|^info@unwafffle\.com$/i;
 
 /** Things that might be real personal data. These need a human look, they are not proof. */
 export function findPersonalData(text: string): Finding[] {
