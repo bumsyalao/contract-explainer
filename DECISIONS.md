@@ -628,6 +628,18 @@ are "decided, not built yet".
 - Lighthouse on the home page (simulated mobile and desktop): performance 99 and 100, accessibility 100, best practices 100, SEO 100, layout shift 0.
 - Status: built. Stage D applies the same tokens to the rest of the site and both tools.
 
+## D28. The rest of the site on the same system (Stage D of the typography pass)
+
+- Grids, as the owner asked: the product tools use at most three columns (1 on phones, 2 from 40rem, 3 from 58rem), so six cards fill two even rows, and "How your document is handled" uses four columns from 64rem up (2 from 48rem, 1 below).
+- Spacing: 199 spacing values (padding, margin, gap) were snapped to the 4, 8, 12, 16, 24, 32, 48, 64 and 96 px scale. Values that were not on the scale moved to the nearest step (for example 0.9rem and 1.1rem to 16px, and 1.25rem to 24px, which is the new gutter everywhere). Sub-4px adjustments and values built from `clamp()` or `calc()` were left alone, except the page padding, which is now 64px top and bottom on desktop and 48px on small screens for every page other than the home page, whose sections keep 96px and 64px.
+- Shape: the last raw 8px radii now use the radius token, so buttons, inputs, menu items and alerts are 8px, cards and plans are 12px, and the Premium block is 16px. Tabs stay pills.
+- Containers: the old 74rem and 82rem widths became the one 72rem container. The pricing plans, comparison table and FAQ now share its edges, and show five plans across from 76rem (below that 3, then 2, then 1). Running text on content pages stays within 65 characters a line.
+- The tool workspace stays denser, but only with the token sizes: 14px for meta and notes, 16px for text, and the serif for the contract text. Findings, key terms, questions, both review screens and the redaction preview all use the same eight sizes.
+- Buttons stay 40px tall, with 44px for tabs and navigation, so the dense tool screens do not grow. This is a judgement call, and a 44px button would be a one-line change.
+- Measured in a real browser at 375, 768 and 1280px over 16 pages and tool states (home, pricing, checkout, about, contact, business, privacy, legal, checkout success, and the contract and redaction tools in their intro, review and result states): every rendered text size is one of the eight tokens, every font is Inter or Source Serif 4, only weights 400, 500 and 600 appear, and nothing scrolls sideways.
+- Lighthouse on pricing and both tools (simulated mobile and desktop): performance 99 to 100, accessibility 100, best practices 100, SEO 100, layout shift 0, and the contrast audit passes everywhere.
+- Status: built. The typography pass (D26 to D28) is complete on the `design-typography` branch and not yet merged.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.
