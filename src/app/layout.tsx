@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { inter, sourceSerif } from "./fonts";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
 import "./globals.css";
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`}>
       <body>
         <div className="site">
           <SiteHeader />

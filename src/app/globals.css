@@ -18,8 +18,51 @@
   --low: #2f5d8c;
   --focus: #1d4ed8;
 
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-doc: "Iowan Old Style", "Palatino Linotype", Palatino, Charter, "Book Antiqua", Georgia, serif;
+  /* Fonts. Inter and Source Serif 4 are self-hosted by next/font (see src/app/fonts.ts) and set --font-inter
+     and --font-source-serif on <html>. The fallbacks keep the page readable while they load. */
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-serif: var(--font-source-serif), "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+
+  /* Type scale. These eight sizes are the only font sizes allowed anywhere (a test enforces it). */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: clamp(1.75rem, 3vw, 2.25rem);
+  --text-display: clamp(2.5rem, 5.5vw, 3.75rem);
+
+  --lh-xs: 1.4;
+  --lh-sm: 1.5;
+  --lh-base: 1.6;
+  --lh-lg: 1.55;
+  --lh-xl: 1.35;
+  --lh-2xl: 1.3;
+  --lh-3xl: 1.2;
+  --lh-display: 1.08;
+
+  --tracking-display: -0.02em;
+  --tracking-3xl: -0.015em;
+  --tracking-heading: -0.01em;
+  --tracking-label: 0.06em;
+
+  /* Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96 px. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* Shape: 8px for buttons, inputs and tabs, 12px for cards, 16px for large blocks. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --container: 72rem;
 
   --site-h: 3.5rem;
   --bar-h: 3.5rem;
@@ -39,12 +82,17 @@ body {
   padding: 0;
 }
 
+html {
+  font-optical-sizing: auto;
+}
+
 body {
   background: var(--desk);
   color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: var(--lh-base);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -62,10 +110,58 @@ ul {
   list-style: none;
 }
 
+/* Form controls would otherwise use the browser's own font and size. */
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
   color: inherit;
+}
+
+/*
+ * Headings, bold text and table headers all take a size and weight from the browser unless they are set here.
+ * A class further down always wins. These are the fallbacks, and they only use the scale.
+ */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+}
+
+h1 {
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
+}
+
+h2 {
+  font-size: var(--text-2xl);
+  line-height: var(--lh-2xl);
+  letter-spacing: var(--tracking-heading);
+}
+
+h3 {
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  letter-spacing: var(--tracking-heading);
+}
+
+h4 {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+}
+
+strong,
+b {
+  font-weight: 600;
+}
+
+th {
+  font-weight: 500;
 }
 
 :focus-visible {
@@ -103,10 +199,10 @@ input {
 }
 
 .bar__name {
-  font-family: var(--font-doc);
-  font-weight: 700;
-  font-size: 1.0625rem;
-  letter-spacing: -0.005em;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
 }
 
 .bar__file {
@@ -120,7 +216,8 @@ input {
 .bar__note {
   margin-left: auto;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 /* ---------- Buttons ---------- */
@@ -133,7 +230,7 @@ input {
   padding: 0.45rem 1rem;
   border: 1px solid transparent;
   border-radius: 0.375rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
@@ -189,17 +286,18 @@ input {
 
 .landing__title {
   max-width: 16ch;
-  font-family: var(--font-doc);
-  font-size: clamp(2rem, 4.4vw, 3.1rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
+  font-weight: 500;
 }
 
 .landing__lede {
   max-width: 34rem;
   margin-top: 1rem;
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
   color: var(--ink-soft);
 }
 
@@ -245,7 +343,8 @@ input {
 .drop__hint {
   flex: 1 1 14rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .warning {
@@ -253,7 +352,8 @@ input {
   margin-top: 1.25rem;
   padding-left: 0.75rem;
   border-left: 3px solid var(--medium);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .alert {
@@ -277,9 +377,11 @@ input {
 }
 
 .working__title {
-  font-family: var(--font-doc);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  letter-spacing: var(--tracking-heading);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
@@ -323,7 +425,8 @@ input {
   max-width: 30rem;
   margin: 0.9rem auto 0;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 /* ---------- Workspace ---------- */
@@ -355,10 +458,10 @@ input {
 }
 
 .summary__title {
-  font-family: var(--font-doc);
-  font-size: 1.75rem;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  line-height: var(--lh-2xl);
+  letter-spacing: var(--tracking-heading);
 }
 
 .summary__parties {
@@ -368,9 +471,9 @@ input {
 
 .summary__text {
   margin-top: 0.9rem;
-  font-family: var(--font-doc);
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
   max-width: 62ch;
 }
 
@@ -379,7 +482,8 @@ input {
   padding-left: 0.75rem;
   border-left: 3px solid var(--action);
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 /* ---------- Warning: text aimed at AI readers ---------- */
@@ -394,9 +498,9 @@ input {
 }
 
 .aiwarn__title {
-  font-family: var(--font-doc);
-  font-size: 1.1875rem;
-  line-height: 1.25;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
   color: var(--high);
 }
 
@@ -439,7 +543,7 @@ input {
   border: 0;
   border-bottom: 3px solid transparent;
   color: var(--ink-soft);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -466,7 +570,8 @@ input {
   padding-top: 1rem;
   border-top: 1px solid var(--line);
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
   max-width: 60ch;
 }
 
@@ -498,12 +603,13 @@ input {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.75rem;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .risk__sev {
   color: var(--sev);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .risk__cat {
@@ -512,9 +618,9 @@ input {
 
 .risk__title {
   margin-top: 0.25rem;
-  font-family: var(--font-doc);
-  font-size: 1.1875rem;
-  line-height: 1.25;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
 }
 
 .risk__why {
@@ -528,10 +634,10 @@ input {
   padding-left: 0.75rem;
   border-left: 2px solid var(--line);
   color: var(--ink-soft);
-  font-family: var(--font-doc);
-  font-size: 0.9375rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
   font-style: italic;
-  line-height: 1.55;
+  line-height: var(--lh-base);
 }
 
 .risk__where,
@@ -545,7 +651,8 @@ input {
 
 .risk__note {
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .jump {
@@ -554,7 +661,7 @@ input {
   border: 0;
   border-bottom: 2px solid var(--marker);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -564,7 +671,8 @@ input {
 
 .term__meta {
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .term__line {
@@ -575,7 +683,7 @@ input {
 }
 
 .term__label {
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .term__value {
@@ -587,15 +695,17 @@ input {
 .ask__label {
   display: block;
   margin-top: 0.75rem;
-  font-family: var(--font-doc);
-  font-size: 1.1875rem;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  font-weight: 500;
 }
 
 .ask__hint {
   margin-top: 0.15rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .ask__row {
@@ -627,7 +737,8 @@ input {
   border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
   text-align: left;
 }
 
@@ -646,9 +757,9 @@ input {
 }
 
 .answer__q {
-  font-family: var(--font-doc);
-  font-size: 1.0625rem;
-  line-height: 1.3;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
 }
 
 .answer__text,
@@ -660,7 +771,7 @@ input {
 }
 
 .answer__none {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .answer__wait {
@@ -678,7 +789,8 @@ input {
 .answer__note {
   margin-top: 0.5rem;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .cites {
@@ -731,7 +843,8 @@ input {
   top: 0.75rem;
   right: 1rem;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .clause {
@@ -748,20 +861,20 @@ input {
 .clause__label {
   padding-top: 0.2rem;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
-  line-height: 1.4;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .clause__text {
-  font-family: var(--font-doc);
-  font-size: 1.0625rem;
-  line-height: 1.7;
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
   overflow-wrap: anywhere;
 }
 
 .clause[data-active="true"] .clause__label {
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* The one memorable moment: a highlighter stroke across the quoted words. */
@@ -898,7 +1011,7 @@ input {
 
 .review__count {
   margin-top: 1.1rem;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .review__bulk {
@@ -916,9 +1029,10 @@ input {
 
 .review__legend {
   padding: 0;
-  font-family: var(--font-doc);
-  font-size: 1.0625rem;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+  font-weight: 500;
 }
 
 .review__list {
@@ -949,14 +1063,15 @@ input {
 
 .review__value {
   display: block;
-  font-weight: 600;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .review__meta {
   display: block;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .review__add {
@@ -966,8 +1081,9 @@ input {
 }
 
 .review__addtitle {
-  font-family: var(--font-doc);
-  font-size: 1.1875rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
 }
 
 .review__addrow {
@@ -992,7 +1108,8 @@ input {
 .review__feedback {
   margin-top: 0.5rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
   min-height: 1.2em;
 }
 
@@ -1018,9 +1135,9 @@ input {
 }
 
 .review__text {
-  font-family: var(--font-doc);
-  font-size: 0.96875rem;
-  line-height: 1.65;
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1031,9 +1148,10 @@ input {
   background: var(--ink);
   color: var(--paper);
   border-radius: 0.2em;
-  font-family: var(--font-ui);
-  font-size: 0.85em;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: 500;
   white-space: nowrap;
 }
 
@@ -1070,7 +1188,8 @@ input {
 
 .redactbar__text {
   flex: 1 1 18rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 @media (max-width: 59.99rem) {
@@ -1090,8 +1209,9 @@ input {
   color: var(--ink-soft);
   border: 1px dashed var(--ink-soft);
   border-radius: 0.2em;
-  font-family: var(--font-ui);
-  font-size: 0.85em;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
   white-space: nowrap;
 }
 
@@ -1129,13 +1249,15 @@ input {
 .site-header__brand {
   color: var(--ink);
   text-decoration: none;
-  font-size: 1.25rem;
+  font-size: var(--text-2xl);
+  line-height: var(--lh-2xl);
+  letter-spacing: var(--tracking-heading);
 }
 
 .wordmark {
-  font-family: var(--font-doc);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: var(--tracking-heading);
   color: var(--ink);
 }
 
@@ -1157,7 +1279,7 @@ input {
   border: 1px solid transparent;
   border-radius: 0.375rem;
   background: transparent;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -1185,10 +1307,12 @@ input {
 }
 
 .menu__heading {
+  font-family: var(--font-sans);
   margin: 0 0 0.35rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -1218,10 +1342,10 @@ a.menu__item:hover {
   border-radius: 999px;
   background: var(--marker);
   color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
   vertical-align: middle;
 }
 
@@ -1250,14 +1374,17 @@ a.menu__item:hover {
   max-width: 24rem;
   margin-top: 0.5rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .site-footer__col h2 {
+  font-family: var(--font-sans);
   margin: 0 0 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
   color: var(--ink-soft);
 }
@@ -1275,7 +1402,8 @@ a.menu__item:hover {
   margin: 0 auto;
   padding: 0 1.25rem 1.5rem;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .home {
@@ -1291,15 +1419,16 @@ a.menu__item:hover {
 }
 
 .home__title {
-  font-family: var(--font-doc);
-  font-size: clamp(2.1rem, 5vw, 3.4rem);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  font-family: var(--font-serif);
+  font-size: var(--text-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
 }
 
 .home__lede {
   margin-top: 1rem;
-  font-size: 1.125rem;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
   color: var(--ink-soft);
 }
 
@@ -1356,8 +1485,9 @@ a.menu__item:hover {
 }
 
 .card__name {
-  font-size: 1.0625rem;
-  line-height: 1.3;
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--lh-xl);
 }
 
 .card__link {
@@ -1376,14 +1506,16 @@ a.menu__item:hover {
 .card__text {
   margin-top: 0.4rem;
   color: var(--ink-soft);
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .card__more {
   margin-top: 0.6rem;
   padding-top: 0.6rem;
   border-top: 1px dashed var(--line);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .prose {
@@ -1394,8 +1526,10 @@ a.menu__item:hover {
 
 .prose h1 {
   margin-bottom: 1rem;
-  font-family: var(--font-doc);
-  font-size: 2rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
 }
 
 .prose p + p {
@@ -1438,7 +1572,7 @@ a.menu__item:hover {
   border-radius: 0.375rem;
   background: transparent;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
 }
@@ -1468,7 +1602,8 @@ a.menu__item:hover {
 }
 
 .menu__panel--note p {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .mobile-menu {
@@ -1491,7 +1626,8 @@ a.menu__item:hover {
 .mobile-menu__soon {
   margin: 0.4rem 0.5rem 0;
   color: var(--ink-soft);
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .mobile-menu__rule {
@@ -1532,7 +1668,7 @@ a.menu__item:hover {
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--paper);
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -1564,9 +1700,10 @@ a.menu__item:hover {
 
 .band__title {
   margin-bottom: 1.5rem;
-  font-family: var(--font-doc);
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
 }
 
 .ways,
@@ -1600,9 +1737,17 @@ a.menu__item:hover {
   border-radius: 0.625rem;
 }
 
-.way h3,
+.way h3 {
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+}
+
 .trust__point h3 {
-  font-size: 1.0625rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: var(--lh-base);
+  letter-spacing: 0;
 }
 
 .way p,
@@ -1615,7 +1760,7 @@ a.menu__item:hover {
   display: inline-block;
   margin-top: 0.75rem;
   color: var(--action);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .trust__note {
@@ -1628,7 +1773,7 @@ a.menu__item:hover {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   margin-top: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .trust__links a {
@@ -1653,8 +1798,10 @@ a.menu__item:hover {
 }
 
 .premium h2 {
-  font-family: var(--font-doc);
-  font-size: clamp(1.4rem, 3vw, 1.75rem);
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
 }
 
 .premium p {
@@ -1678,8 +1825,10 @@ a.menu__item:hover {
 
 .prose h2 {
   margin: 1.75rem 0 0.5rem;
-  font-family: var(--font-doc);
-  font-size: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  letter-spacing: var(--tracking-heading);
 }
 
 .prose ul {
@@ -1725,15 +1874,17 @@ a.menu__item:hover {
 }
 
 .pricing__head h1 {
-  font-family: var(--font-doc);
-  font-size: clamp(2rem, 4.5vw, 2.75rem);
-  letter-spacing: -0.015em;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
 }
 
 .pricing__head p {
   margin-top: 0.6rem;
   color: var(--ink-soft);
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
 }
 
 .pricing .notice {
@@ -1775,21 +1926,25 @@ a.menu__item:hover {
 }
 
 .plan__name {
-  font-size: 1.0625rem;
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  letter-spacing: var(--tracking-heading);
 }
 
 .plan__price {
   margin-top: 0.4rem;
-  font-family: var(--font-doc);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  line-height: var(--lh-2xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-heading);
 }
 
 .plan__summary {
   margin-top: 0.25rem;
   color: var(--ink-soft);
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .plan__features {
@@ -1797,7 +1952,8 @@ a.menu__item:hover {
   margin: 1rem 0;
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .plan__features li {
@@ -1834,8 +1990,10 @@ a.menu__item:hover {
 .compare h2,
 .faq h2 {
   margin-bottom: 1rem;
-  font-family: var(--font-doc);
-  font-size: 1.5rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
 }
 
 .compare__scroll {
@@ -1849,7 +2007,8 @@ a.menu__item:hover {
   width: 100%;
   min-width: 40rem;
   border-collapse: collapse;
-  font-size: 0.9375rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .compare th,
@@ -1872,7 +2031,8 @@ a.menu__item:hover {
 .compare__note {
   margin-top: 0.75rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .faq__item {
@@ -1887,7 +2047,7 @@ a.menu__item:hover {
 
 .faq__item summary {
   padding: 0.85rem 1rem;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
 }
 
@@ -1908,8 +2068,10 @@ a.menu__item:hover {
 
 .checkout h1 {
   margin: 0.5rem 0 1rem;
-  font-family: var(--font-doc);
-  font-size: 2rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-3xl);
+  line-height: var(--lh-3xl);
+  letter-spacing: var(--tracking-3xl);
 }
 
 .checkout__back a,
@@ -1930,7 +2092,9 @@ a.menu__item:hover {
 }
 
 .order h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  letter-spacing: var(--tracking-heading);
 }
 
 .order__summary {
@@ -1963,7 +2127,7 @@ a.menu__item:hover {
 
 .order__total dd {
   margin: 0;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .checkout__state {
@@ -1978,7 +2142,8 @@ a.menu__item:hover {
 .checkout__fine {
   margin-top: 1rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .credit-badge {
@@ -1990,8 +2155,9 @@ a.menu__item:hover {
   border-radius: 999px;
   background: var(--panel);
   color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: 500;
   text-decoration: none;
 }
 
@@ -2006,8 +2172,10 @@ a.menu__item:hover {
 }
 
 .paywall h2 {
-  font-family: var(--font-doc);
-  font-size: 1.25rem;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: var(--lh-xl);
+  letter-spacing: var(--tracking-heading);
 }
 
 .paywall p {
@@ -2016,7 +2184,7 @@ a.menu__item:hover {
 
 .paywall a:not(.btn) {
   color: var(--action);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .paywall__plans {
@@ -2035,7 +2203,8 @@ a.menu__item:hover {
 .humancheck__label {
   margin-bottom: 0.4rem;
   color: var(--ink-soft);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
 }
 
 .humancheck .alert {
