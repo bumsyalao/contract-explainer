@@ -591,7 +591,9 @@ are "decided, not built yet".
 - Status: live at https://unwafffle.com.
 - Live analysis was switched on after the owner stored `GROQ_API_KEY` on Cloudflare and moved Groq to a paid plan with a spending limit. The kill switch is `LIVE_ANALYSIS` in `wrangler.jsonc`. The contact address is `support@unwafffle.com`.
 - The size limits stay at the defaults (about 7 pages, 4 MB) by the owner's choice, which also keeps spending under the owner's $5 Groq limit. The owner will say when to raise them.
-- The privacy page was eased at the owner's request: it no longer says to use only made-up documents, but it still makes no claim about the AI provider's data retention, because zero data retention is not confirmed. The notice on the contract tool's intro screen still says to use made-up or sample contracts, and was left as it is.
+- The privacy page was eased at the owner's request. The owner then confirmed from the Groq console (Data Controls, Global ZDR switched on, which overrides the Inference APIs setting) that zero data retention is on. The privacy page, the home page's data note and the
+  contract tool's start screen now say so, in Groq's words ("input and output data is not logged"), as a setting we rely on and not a promise of our own. A test keeps the wording from turning into a guarantee. The "use made-up documents only" advice was removed from the
+  contract tool's start screen. The README still describes the hosted site as for made-up contracts, because the checklist script requires that sentence, and the data processing agreement is not yet saved, so that step stays on the list.
 
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.

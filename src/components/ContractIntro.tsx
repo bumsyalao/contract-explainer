@@ -62,8 +62,7 @@ export function ContractIntro({ liveEnabled, loading, error, onFile, onSample, o
             <p className="warning">
               <strong>Your PDF is read on your device first, and you choose what to redact.</strong> Only the redacted
               text is sent for analysis. The tool cannot find every name or address, so check the preview. Only the
-              English text is analysed: text in other languages is held back and never sent. On this public demo,
-              please still use made-up or sample contracts only.
+              English text is analysed: text in other languages is held back and never sent.
             </p>
             {!liveEnabled && (
               <p className="warning">

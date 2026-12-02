@@ -259,11 +259,12 @@ Done:
 - [x] The Turnstile human check: the widget, the site key in `wrangler.jsonc` and the secret on the Worker.
 - [x] The dashboard rate-limiting rule for `/api/analyze-text` and `/api/ask` (20 requests in 10 seconds per address, the most the free plan allows).
 - [x] Email for `support@unwafffle.com` (Cloudflare Email Routing).
+- [x] Groq's zero data retention is switched on (Data Controls, Global ZDR), so the privacy page says so in Groq's own words.
 - [x] A paid Groq plan with a spending limit, the key stored as the Worker secret `GROQ_API_KEY`, and live analysis switched on.
 
 Still mine to do, before real documents:
 
-- [ ] Switch on zero data retention in Groq's Data Controls, and save the data processing agreement.
+- [ ] Save a copy of Groq's data processing agreement.
 - [ ] Use a Workers Paid plan on Cloudflare (the free plan's processor time looks too small for page rendering).
 - [ ] Check that mail sent to `support@unwafffle.com` arrives.
 - [ ] Get the terms, privacy and disclaimer pages written, and replace the "being prepared" placeholders.
