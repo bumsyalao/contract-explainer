@@ -2,8 +2,7 @@
 export function Wordmark() {
   return (
     <span className="wordmark">
-      Un<span className="wordmark__w">wa</span>
-      <span className="wordmark__f">fff</span>le
+      Unwa<span className="marker-band">fff</span>le
     </span>
   );
 }

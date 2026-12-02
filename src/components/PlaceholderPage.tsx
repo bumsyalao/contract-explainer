@@ -8,7 +8,9 @@ export function PlaceholderPage({ title, children }: { title: string; children?:
       {children}
       <p>This page is being prepared.</p>
       <p>
-        <Link href="/">Back to the tools</Link>
+        <Link href="/" prefetch={false}>
+          Back to the tools
+        </Link>
       </p>
     </main>
   );

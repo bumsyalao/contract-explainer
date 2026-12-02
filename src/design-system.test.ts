@@ -8,7 +8,8 @@ import path from "node:path";
  *
  *   sizes    only var(--text-xs | sm | base | lg | xl | 2xl | 3xl | display)
  *   weights  only 400, 500 or 600
- *   families only var(--font-serif) or var(--font-sans), plus monospace for code
+ *   families only var(--font-serif) or var(--font-sans), plus monospace for code, plus var(--font-display),
+ *            which is allowed only inside rules whose selectors all start with .home-page
  *
  * The token definitions themselves are custom properties (--text-sm: ...), not font-size declarations, so
  * they are not caught.
@@ -22,19 +23,28 @@ const MONO = /^(ui-)?monospace\b/;
 
 export type Violation = { prop: string; value: string };
 
+const DISPLAY = /^var\(--font-display\)$/;
+
+/** True when every selector in a rule's selector list starts with .home-page. */
+const homeOnly = (selectorList: string) => selectorList.split(",").every((sel) => sel.trim().startsWith(".home-page"));
+
 /** The font declarations in a piece of CSS that break the rules. */
 export function cssViolations(css: string): Violation[] {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
   const out: Violation[] = [];
-  for (const m of text.matchAll(/(?:^|[;{}])\s*(font-size|font-weight|font-family|font)\s*:\s*([^;}]+)/g)) {
-    const prop = m[1];
-    const value = m[2].trim();
-    const ok =
-      (prop === "font-size" && SIZE.test(value)) ||
-      (prop === "font-weight" && WEIGHT.test(value)) ||
-      (prop === "font-family" && (FAMILY.test(value) || MONO.test(value))) ||
-      (prop === "font" && value === "inherit");
-    if (!ok) out.push({ prop, value });
+  // Innermost rule blocks, so each declaration is checked together with the selectors it belongs to.
+  for (const block of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selectors = block[1];
+    for (const m of (";" + block[2]).matchAll(/;\s*(font-size|font-weight|font-family|font)\s*:\s*([^;}]+)/g)) {
+      const prop = m[1];
+      const value = m[2].trim();
+      const ok =
+        (prop === "font-size" && SIZE.test(value)) ||
+        (prop === "font-weight" && WEIGHT.test(value)) ||
+        (prop === "font-family" && (FAMILY.test(value) || MONO.test(value) || (DISPLAY.test(value) && homeOnly(selectors)))) ||
+        (prop === "font" && value === "inherit");
+      if (!ok) out.push({ prop, value });
+    }
   }
   return out;
 }
@@ -78,6 +88,20 @@ describe("the checker itself", () => {
   it("sees a declaration on the same line as the brace, and ignores comments", () => {
     expect(cssViolations("a{font-size:14px}")).toHaveLength(1);
     expect(cssViolations("/* font-size: 14px; */ a { color: red; }")).toEqual([]);
+  });
+
+  it("allows the display font only inside .home-page rules", () => {
+    expect(cssViolations(".home-page h1 { font-family: var(--font-display); }")).toEqual([]);
+    expect(cssViolations(".home-page .a,\n.home-page .b { font-family: var(--font-display); }")).toEqual([]);
+    expect(cssViolations("@media (min-width: 40rem) { .home-page .a { font-family: var(--font-display); } }")).toEqual([]);
+  });
+
+  it("rejects the display font anywhere else, including a mixed selector list", () => {
+    expect(cssViolations("h1 { font-family: var(--font-display); }")).toEqual([{ prop: "font-family", value: "var(--font-display)" }]);
+    expect(cssViolations(".pricing h1 { font-family: var(--font-display); }")).toHaveLength(1);
+    expect(cssViolations(".home-page h1,\n.prose h1 { font-family: var(--font-display); }")).toHaveLength(1);
+    expect(cssViolations(".wordmark { font-family: var(--font-display); }")).toHaveLength(1);
+    expect(cssViolations(".not-home-page h1 { font-family: var(--font-display); }")).toHaveLength(1);
   });
 
   it("does not mistake a custom property or another property for a font declaration", () => {
@@ -148,6 +172,35 @@ describe("the tokens", () => {
     expect(token("font-serif")).toMatch(/^var\(--font-source-serif\), .*serif$/);
   });
 
+  it("defines --font-display only on .home-page, never on :root", () => {
+    expect(token("font-display")).toBeUndefined();
+    expect(css).toMatch(/\.home-page \{\s*--font-display: var\(--font-fraunces\), var\(--font-source-serif\), [^;]*serif;\s*\}/);
+  });
+
+  it("uses the display font only for the home page headings, at weight 500", () => {
+    const users = [...css.matchAll(/([^{}]+)\{([^{}]*font-family: var\(--font-display\)[^{}]*)\}/g)];
+    expect(users.length).toBeGreaterThan(0);
+    for (const [, sel, body] of users) {
+      expect(homeOnly(sel), sel).toBe(true);
+      expect(body, sel).toContain("font-weight: 500");
+    }
+    const selectors = users.flatMap(([, sel]) => sel.split(",").map((x) => x.trim()));
+    expect(selectors).toEqual([".home-page .home__title", ".home-page .sechead__title", ".home-page .card__name", ".home-page .way h3"]);
+  });
+
+  it("keeps the wordmark on Source Serif 4, so the brand looks the same on every page", () => {
+    expect(/\.wordmark \{[^}]*\}/.exec(css)?.[0]).toContain("font-family: var(--font-serif)");
+    expect(css).not.toMatch(/\.home-page[^{]*\.wordmark/);
+  });
+
+  it("has one shared marker-band class, used by the wordmark and the home headline", () => {
+    expect(css.match(/\n\.marker-band \{/g)).toHaveLength(1);
+    expect(/\n\.marker-band \{[^}]*\}/.exec(css)?.[0]).toContain("linear-gradient(transparent 52%, var(--marker) 52%, var(--marker) 92%, transparent 92%)");
+    expect(css).not.toContain("wordmark__f");
+    expect(readFileSync(path.join(root, "src/components/shell/Wordmark.tsx"), "utf8")).toContain('className="marker-band"');
+    expect(readFileSync(path.join(root, "src/app/page.tsx"), "utf8")).toMatch(/<span className="marker-band">understand<\/span>/);
+  });
+
   it("sets headings, bold text and table headers explicitly, so browser defaults never apply", () => {
     expect(css).toMatch(/h1,\s*h2,\s*h3,\s*h4 \{[^}]*font-family: var\(--font-serif\);[^}]*font-weight: 500;/);
     for (const h of ["h1", "h2", "h3", "h4"]) expect(css, h).toMatch(new RegExp(`\\n${h} \\{[^}]*font-size: var\\(--text-`));
@@ -185,6 +238,32 @@ describe("the fonts", () => {
     expect(layout).toMatch(/<html lang="en" className=\{`\$\{inter\.variable\} \$\{sourceSerif\.variable\}`\}>/);
     expect(fonts).toContain('variable: "--font-inter"');
     expect(fonts).toContain('variable: "--font-source-serif"');
+  });
+
+  it("loads Fraunces in its own module, as a variable font with the optical-size axis and no fixed weight", () => {
+    const home = readFileSync(path.join(root, "src/app/home-font.ts"), "utf8");
+    expect(home).toMatch(/Fraunces\(\{/);
+    expect(home).toContain('variable: "--font-fraunces"');
+    expect(home).toContain('display: "swap"');
+    expect(home).toContain('axes: ["opsz"]');
+    expect(home).not.toMatch(/weight:/);
+  });
+
+  it("scopes Fraunces to the home page: only page.tsx imports it, and only the home <main> carries its variable and .home-page", () => {
+    const importers = tsxFiles.filter((f) => /home-font/.test(readFileSync(f, "utf8"))).map(rel);
+    expect(importers).toEqual(["src/app/page.tsx"]);
+    expect(readFileSync(path.join(root, "src/app/page.tsx"), "utf8")).toMatch(/<main className=\{`home-page \$\{fraunces\.variable\}`\}>/);
+    const users = tsxFiles.filter((f) => /home-page|fraunces/i.test(readFileSync(f, "utf8"))).map(rel);
+    expect(users).toEqual(["src/app/page.tsx"]);
+    expect(layout).not.toMatch(/fraunces/i);
+    expect(fonts).not.toMatch(/Fraunces/);
+  });
+
+  it("never lets a link prefetch the home page, which would download its heading font on every other page", () => {
+    for (const f of tsxFiles) {
+      const text = readFileSync(f, "utf8").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+      for (const tag of text.match(/<Link\b[^>]*\bhref="\/"[^>]*>/g) ?? []) expect(tag, rel(f)).toContain("prefetch={false}");
+    }
   });
 
   it("never links to Google from the pages", () => {

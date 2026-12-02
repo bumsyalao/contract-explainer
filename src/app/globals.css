@@ -1262,9 +1262,15 @@ th {
   color: var(--ink);
 }
 
-.wordmark__f {
+/*
+ * The highlighter mark: a band behind the lower half of the letters, not a full box. The wordmark uses it on
+ * the three f's and the home page headline uses it on one word.
+ */
+.marker-band {
   padding: 0 0.04em;
   background: linear-gradient(transparent 52%, var(--marker) 52%, var(--marker) 92%, transparent 92%);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .menu {
@@ -2356,4 +2362,24 @@ a.menu__item:hover {
 .faq__item p,
 .checkout__fine {
   max-width: 65ch;
+}
+
+
+/*
+ * ---------- Home page only ----------
+ * Fraunces is the heading font on the home page: the hero title, the section headings and the card titles.
+ * Everything here hangs off .home-page, which is set only on the home page's <main>, so no other page picks it
+ * up. The wordmark in the header and footer stays Source Serif 4, and body text stays Inter.
+ */
+
+.home-page {
+  --font-display: var(--font-fraunces), var(--font-source-serif), "Iowan Old Style", Georgia, serif;
+}
+
+.home-page .home__title,
+.home-page .sechead__title,
+.home-page .card__name,
+.home-page .way h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
 }
