@@ -26,8 +26,9 @@ export default function Page() {
         redacted clauses it needs are sent the same way. The original PDF and the details you replaced are not sent.
       </p>
       <p>
-        The AI service is a third party (currently Groq). We cannot promise more about how it handles data than its own terms say. Until stronger data
-        terms are in place, please use sample or made-up documents, not real contracts with personal details.
+        The AI service is a third party (currently Groq). We cannot promise more about how it handles data than its own terms say. So redact personal
+        details before you analyse, and think twice before sending a document you would not want a service provider to see. While Unwafffle is new,
+        sample or made-up documents are the safest way to try it.
       </p>
 
       <h2>What Unwafffle stores</h2>
