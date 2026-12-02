@@ -28,16 +28,16 @@ anything because of what a tool like this says.
 
 ## Live demo
 
-**https://contract-explainer-five.vercel.app**
+**https://unwafffle.com**
 
-The live demo shows the sample contract from a saved result. Live AI analysis is switched off
-there so a free AI quota cannot be used up. You can still try the redaction tool on the live
-site: choose "Try the redaction tool on an example", or pick a PDF of your own. It is read on
+The live site shows the sample contract from a saved result. Live AI analysis is switched off
+there for now, until the AI service key and plan are in place. You can still try the redaction tool
+on the live site: choose "Try the redaction tool on an example", or pick a PDF of your own. It is read on
 your device and nothing is uploaded. To try the full analysis on your own made-up contract,
 run it yourself (see below).
 
-The hosted demo is for the sample contract and other made-up contracts only. When live
-analysis is on, redacted text is sent to a free AI service, and this tool cannot find every
+The hosted site is for the sample contract and other made-up contracts only. When live
+analysis is on, redacted text is sent to an AI service, and this tool cannot find every
 name or address, so please do not use a real contract or anything with personal details.
 
 ## What you get
@@ -251,21 +251,27 @@ The site is hosted on Cloudflare Workers. It deploys by itself when `main` chang
 [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md). Cache Components are off in `next.config.ts` because they do
 not work on Workers yet (DECISIONS.md, D21). The code also still builds and runs with plain `next build` and `next start`.
 
-### My checklist before real documents
+### Setting up the live site
 
-These are things only I can do. None of them is done until I tick it.
+Done:
 
-- [ ] Add the two GitHub secrets the deploy needs: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (Settings, Secrets and variables, Actions).
+- [x] The two GitHub secrets the deploy needs, and the automatic deploy from `main`.
+- [x] The custom domains `unwafffle.com` and `www.unwafffle.com`, Always Use HTTPS, and a TLS 1.2 minimum.
+- [x] The Turnstile human check: the widget, the site key in `wrangler.jsonc` and the secret on the Worker.
+- [x] The dashboard rate-limiting rule for `/api/analyze-text` and `/api/ask` (20 requests in 10 seconds per address, the most the free plan allows).
+- [x] Email for `info@unwafffle.com` (Cloudflare Email Routing).
+
+Still mine to do, before real documents:
+
 - [ ] Move to a paid Groq plan, and set a spending cap in the Groq console.
 - [ ] Switch on zero data retention in Groq's Data Controls, and save the data processing agreement.
+- [ ] Store the Groq key as the Worker secret `GROQ_API_KEY` (Cloudflare dashboard, Workers, unwafffle, Settings, Variables and Secrets), then set `LIVE_ANALYSIS` to `on` in `wrangler.jsonc` and merge. Until then analysis stays off.
 - [ ] Use a Workers Paid plan on Cloudflare (the free plan's processor time looks too small for page rendering).
-- [ ] Create the Turnstile widget, set `TURNSTILE_SITE_KEY` and `wrangler secret put TURNSTILE_SECRET_KEY`.
-- [ ] `wrangler secret put GROQ_API_KEY`, and set `NEXT_PUBLIC_SITE_URL=https://unwafffle.com` for the build.
-- [ ] Add the custom domain `unwafffle.com` to the Worker, turn on Always Use HTTPS, and add the WAF rate-limiting rule.
-- [ ] Check the email address on the Contact page receives mail.
+- [ ] Check that mail sent to `info@unwafffle.com` arrives.
 - [ ] Get the terms, privacy and disclaimer pages written, and replace the "being prepared" placeholders.
 - [ ] Raise the size limits only after the paid plan is on (`MAX_DOCUMENT_TOKENS`, `MAX_PAGES`, and the `NEXT_PUBLIC_` copies).
 - [ ] Re-run the evals on the paid key (`npx tsx evals/run.ts --provider groq-large`, then `evals/report.ts`) and read the results.
+- [ ] Disconnect the old Vercel project, now that the site is on Cloudflare.
 
 ## Privacy
 

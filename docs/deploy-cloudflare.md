@@ -1,9 +1,8 @@
 # Deploying Unwafffle to Cloudflare
 
-This app runs on Cloudflare Workers through the OpenNext adapter. I tested it in the real Workers
-runtime on my machine (`wrangler dev`): every page, every API route, reading a PDF in the browser, the
-rate limits and the human check all worked. I have not deployed it to Cloudflare's network yet, so treat
-the first real deploy as a test.
+This app runs on Cloudflare Workers through the OpenNext adapter, at https://unwafffle.com. I tested it in the
+real Workers runtime on my machine (`wrangler dev`) before the first deploy, and then checked the live site in a
+real browser: the pages, the security headers, reading a PDF in the browser, the sample, the human check and the rate limiter.
 
 Two things to know first:
 
