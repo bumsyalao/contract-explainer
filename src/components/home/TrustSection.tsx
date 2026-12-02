@@ -28,7 +28,7 @@ export function TrustSection() {
           ))}
         </ul>
         <p className="trust__note">
-          To explain a contract, the redacted text is sent to an AI service to be analysed. The redaction tool on its own sends nothing.
+          To explain a contract, the redacted text is sent to an AI service to be analysed, with its zero data retention setting switched on. The redaction tool on its own sends nothing.
         </p>
         <p className="trust__links">
           <Link href="/privacy-and-trust">Read how it works</Link>

@@ -66,11 +66,19 @@ describe("the redaction tool stays offline", () => {
 describe("trust claims", () => {
   const trustFiles = [path.join(root, "src/components/home/TrustSection.tsx"), path.join(root, "src/app/privacy-and-trust/page.tsx")];
 
-  it("claims no certifications and says nothing about the AI provider's retention", () => {
+  it("claims no certifications or compliance", () => {
     for (const f of trustFiles) {
       const text = readFileSync(f, "utf8");
-      expect(text, path.relative(root, f)).not.toMatch(/certif|compliant|HIPAA|SOC ?2|ISO ?27001|GDPR|zero[- ]data[- ]retention|end-to-end/i);
+      expect(text, path.relative(root, f)).not.toMatch(/certif|compliant|HIPAA|SOC ?2|ISO ?27001|GDPR|end-to-end/i);
     }
+  });
+
+  it("mentions the AI provider's data retention only as its setting, never as a guarantee or a promise of our own", () => {
+    const page = readFileSync(trustFiles[1], "utf8");
+    expect(page).toMatch(/zero data retention setting/);
+    expect(page).toMatch(/Groq describes it/);
+    expect(page).toMatch(/we cannot promise more than they do/);
+    for (const f of trustFiles) expect(readFileSync(f, "utf8"), path.relative(root, f)).not.toMatch(/never (stored|kept)|deleted immediately|no one can see|nobody can see/i);
   });
 
   it("both say that redacted text goes to an AI service", () => {
