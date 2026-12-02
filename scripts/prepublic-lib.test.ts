@@ -50,6 +50,10 @@ describe("findPersonalData", () => {
     expect(findPersonalData("write to info@unwafffle.com")).toEqual([]);
     expect(findPersonalData("write to jo@unwafffle.com").map((x) => x.text)).toEqual(["jo@unwafffle.com"]);
   });
+  it("allows the example IP address ranges and flags any other IP address", () => {
+    expect(findPersonalData("from 198.51.100.9 and 203.0.113.5 and 192.0.2.44")).toEqual([]);
+    expect(findPersonalData("seen at 84.233.12.201").map((f) => f.kind)).toEqual(["IP address"]);
+  });
   it("flags phone-like numbers but not dates or versions", () => {
     expect(findPersonalData("call +44 20 7946 0958 now").map((x) => x.kind)).toEqual(["phone-like number"]);
     expect(findPersonalData("made on 2026-04-02 with version 1.2.3.4567")).toEqual([]);

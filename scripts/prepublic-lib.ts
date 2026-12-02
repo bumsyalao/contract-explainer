@@ -36,6 +36,10 @@ export function findSecrets(text: string): Finding[] {
 /** Addresses that are meant to be public: the site's contact address, and no-reply and example addresses. */
 const SAFE_EMAIL = /@(example\.(com|org|net)|users\.noreply\.github\.com)$|^noreply@anthropic\.com$|^info@unwafffle\.com$/i;
 
+/** The three address blocks reserved for examples (RFC 5737). Safe to put in tests and docs. */
+const DOCUMENTATION_IPV4 = /^(192\.0\.2|198\.51\.100|203\.0\.113)\.\d{1,3}$/;
+const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
+
 /** Things that might be real personal data. These need a human look, they are not proof. */
 export function findPersonalData(text: string): Finding[] {
   const out: Finding[] = [];
@@ -45,6 +49,11 @@ export function findPersonalData(text: string): Finding[] {
     }
     for (const m of line.matchAll(/(?<![\d.])\+?\d[\d\s().-]{8,}\d(?![\d.])/g)) {
       const digits = m[0].replace(/\D/g, "");
+      // An IP address is not a phone number. Example addresses are fine, any other one is flagged as an address.
+      if (IPV4.test(m[0].trim())) {
+        if (!DOCUMENTATION_IPV4.test(m[0].trim())) out.push({ kind: "IP address", line: i + 1, text: m[0].trim() });
+        continue;
+      }
       // Skip things that are clearly not phone numbers: dates, long ids, package versions.
       const ssnShaped = /^\d{3}-\d{2}-\d{4}$/.test(m[0].trim());
       // A plain decimal (a price, a ratio) is not a phone number.
