@@ -392,8 +392,14 @@ are "decided, not built yet".
 - Follow-up (category rules): I added tie-break rules between categories to the risk prompt (repairs and losses are
   liability, money charged or kept is payment_terms, punishments are penalty, entry and change powers are
   one_sided_terms). On the 6 of the first 10 contracts that finished before the daily quota ran out, right category
-  went from 18 to 21 of 22 and risks found stayed at 22 of 23. NOT measured on all 10 or on the held-out set yet.
-  Merged on that evidence, to be measured when the quota allows.
+  went from 18 to 21 of 22 and risks found stayed at 22 of 23. It was merged on that evidence, then measured in full in Stage 4 (below).
+- Stage 4 re-run, `gpt-oss-120b`, current prompts, one run per contract (files: `evals/results/RESULTS-120b-latest.md` and `RESULTS-heldout.md`):
+  - First 10: 37 of 38 risks found (same as before), 35 of 37 in the right category (95%, back from 86% before the category rules), 76 of 83 key facts (92%), 158 of 158 quotes verified, 1 flag on a non-risk clause, 0 on the clean contracts.
+  - Held-out: 7 of the 8 contracts completed. On those 7, 30 of 34 risks found (88%), 26 of 30 in the right category (87%), 38 of 38 key facts, 123 of 125 quotes verified, 0 false alarms.
+    The 4 misses were pay that covers unlimited hours (missed in the first baseline too), a lost-profits warranty, and two in the influencer contract.
+  - `subcontract-heavy` failed on both tries with the model returning JSON the server rejects (`json_validate_failed`), and a third try was rate limited, so it has no result in this run. The earlier two runs completed it.
+    That failure shows up in about 1 run in 10 across the evals. It is a reliability gap in the live product too (the person sees "the AI model gave an answer we could not use") and is listed under future enhancements.
+  - Read the held-out numbers with care. The 40 of 40 in the first re-run was optimistic: I had read that set's misses before writing the checklist, and one run is noisy. 30 of 34 is the fairer picture. The first 10 are the better check that nothing got worse, and nothing did.
 - Correction: I first blamed the failed reruns on the per-minute token limit. A direct probe showed it was the daily
   quota (200,000 tokens, 199,605 used after the baseline and two reruns the same day). Prompt size matters less
   than I said, but every full run of one set costs about 80,000 tokens, so plan about two sets a day.
@@ -564,6 +570,7 @@ are "decided, not built yet".
 - Status: built and unit tested, including that a raised limit lets a larger document through and the ceiling still holds.
 
 ## Future enhancements
+- Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.
 - A labelled local mode (for example Ollama) for real documents, and better redaction.
 - Allow a quote written with "..." by verifying each piece separately, in order, in the
