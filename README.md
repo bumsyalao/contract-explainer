@@ -238,29 +238,24 @@ npm test                       # unit tests, no network
 npm run typecheck && npm run lint
 ```
 
-## Deploying to Vercel
+## Payments
 
-1. Import the repository in Vercel.
-2. Add these environment variables: `GROQ_API_KEY`, and the model names from `.env.example`
-   (`GROQ_MODEL_LARGE`, `GROQ_MODEL_SMALL`, `GROQ_MODEL_COMPARE`).
-3. To keep the public demo from using up your free quota, set `LIVE_ANALYSIS=off`. Visitors
-   then get the saved sample only, with no model calls, and can still use the redaction tool.
-   The page reads this setting when the site is built, so after changing it, redeploy.
-4. In the Groq console, switch on zero data retention under Data Controls.
-5. Payments are off by default (`PAYMENTS_ENABLED=off`). The plans and checkout screens exist, but no payment
-   provider is connected yet, so nothing can be bought. To see the paywall on your own machine, run
-   `PAYMENTS_ENABLED=on BILLING_PROVIDER=mock BILLING_MOCK_CREDITS=0 npm run dev`. The mock is ignored in production builds.
+Payments are off by default (`PAYMENTS_ENABLED=off`). The plans and checkout screens exist, but no payment
+provider is connected yet, so nothing can be bought. To see the paywall on your own machine, run
+`PAYMENTS_ENABLED=on BILLING_PROVIDER=mock BILLING_MOCK_CREDITS=0 npm run dev`. The mock is ignored in production builds.
 
 ## Deploying to Cloudflare
 
-The app also runs on Cloudflare Workers. I tested it in the Workers runtime on my machine, but I have not
-deployed it there yet. The full guide is in [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md). Cache Components are
-off in `next.config.ts` because they do not work on Workers yet (DECISIONS.md, D21).
+The site is hosted on Cloudflare Workers. It deploys by itself when `main` changes, through
+`.github/workflows/deploy-cloudflare.yml`, after the tests and the safety checklist pass. The full guide is in
+[docs/deploy-cloudflare.md](docs/deploy-cloudflare.md). Cache Components are off in `next.config.ts` because they do
+not work on Workers yet (DECISIONS.md, D21). The code also still builds and runs with plain `next build` and `next start`.
 
 ### My checklist before real documents
 
 These are things only I can do. None of them is done until I tick it.
 
+- [ ] Add the two GitHub secrets the deploy needs: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (Settings, Secrets and variables, Actions).
 - [ ] Move to a paid Groq plan, and set a spending cap in the Groq console.
 - [ ] Switch on zero data retention in Groq's Data Controls, and save the data processing agreement.
 - [ ] Use a Workers Paid plan on Cloudflare (the free plan's processor time looks too small for page rendering).

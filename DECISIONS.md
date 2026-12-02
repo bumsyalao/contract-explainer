@@ -569,6 +569,19 @@ are "decided, not built yet".
 - Caution: raising `MAX_DOCUMENT_TOKENS` on the free tier will hit the tokens-a-minute limit instead. Raise it only after moving to a paid plan, then re-run the evals.
 - Status: built and unit tested, including that a raised limit lets a larger document through and the ceiling still holds.
 
+## D25. How the site gets deployed
+
+- Problem: `wrangler deploy` uploads the static files with a short-lived key that Cloudflare issues for that one upload. The cloud session I work in replaces
+  every `Authorization` header sent to `api.cloudflare.com` with the saved API token, so that upload came back 401 (the rest of the deploy, the token and its permissions were fine).
+  So the first deploy could not be done from that session.
+- Options: (a) the owner runs the deploy once on their own machine, (b) a GitHub Actions workflow that deploys when `main` changes, (c) Cloudflare Workers Builds connected to the repository,
+  (d) both (a) and (b). Chosen: (b). It does not depend on any one machine, it makes every later release the same steps, and nothing ships unless typecheck, lint, tests and the safety checklist pass.
+- Details: the workflow runs only for the owner's repository, with read-only repository permissions, one deploy at a time, and fails early with a clear message if the two secrets
+  (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) are missing. The Worker's own secrets (`GROQ_API_KEY`, `TURNSTILE_SECRET_KEY`) stay on Cloudflare. A deploy resets the plain settings in
+  `wrangler.jsonc`, so those are changed in the file. `LIVE_ANALYSIS` starts at `off` until a Groq key is stored.
+- Vercel is no longer a target. The old Vercel project is to be disconnected once the Cloudflare site is live, and the demo link in the README moved to unwafffle.com.
+- Status: workflow written and pushed on the `deploy-cloudflare` branch, waiting for the two secrets and a merge to `main`.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.

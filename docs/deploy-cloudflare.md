@@ -48,7 +48,23 @@ NEXT_PUBLIC_SITE_URL=https://unwafffle.com
 # NEXT_PUBLIC_MAX_UPLOAD_MB=...
 ```
 
-## Build, try it locally, deploy
+## Deploying automatically (GitHub Actions)
+
+`.github/workflows/deploy-cloudflare.yml` deploys the site every time `main` changes, and you can also run it
+by hand from the Actions tab. It type-checks, lints, runs the tests and the safety checklist first, and only
+deploys if they all pass. It runs on GitHub's servers, which upload straight to Cloudflare.
+
+Set it up once, in GitHub, under Settings, Secrets and variables, Actions, New repository secret:
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token limited to your account and the `unwafffle.com` zone, with
+  Workers Scripts: Edit, Account Settings: Read, Workers Routes: Edit, DNS: Edit, Zone: Read, Zone WAF: Edit,
+  Zone Settings: Edit and Turnstile: Edit.
+- `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account id.
+
+A deploy never touches the Worker's own secrets (`GROQ_API_KEY`, `TURNSTILE_SECRET_KEY`). It does reset the
+plain settings in `wrangler.jsonc` (such as `LIVE_ANALYSIS`) to what the file says, so change them in the file.
+
+## Build, try it locally, deploy by hand
 
 ```bash
 npm run cf:build      # builds the Worker into .open-next/
@@ -69,9 +85,10 @@ one-year lifetime. Adding subdomains or preload is your decision, because it is 
 Two layers, and the first is yours to set up:
 
 1. **A rule in front of the Worker (recommended).** In Security, WAF, Rate limiting rules, add a rule for
-   the paths `/api/analyze-text` and `/api/ask` that limits each IP address, for example 10 requests a
-   minute, and blocks for a minute. This stops a flood before it reaches the Worker at all. The free plan
-   allows one such rule, so use one rule with an "or" on the two paths.
+   the paths `/api/analyze-text` and `/api/ask` that limits each IP address. On the free plan the window
+   can only be 10 seconds, so use something like 20 requests in 10 seconds with a 10 second block. This stops
+   a flood before it reaches the Worker at all. The free plan allows one such rule, so use one rule with an
+   "or" on the two paths. The per-minute limits in the Worker do the finer work.
 2. **In the Worker.** `wrangler.jsonc` has three rate limiters (analysis 3 a minute, questions 15, checkout
    10, per address). They are shared by every copy of the Worker. To change a number, change `limit` there
    and keep `DEFAULT_PER_MINUTE` in `src/lib/abuse/rate-limit.ts` in step.

@@ -73,7 +73,8 @@ export function hasEmDash(text: string): boolean {
 }
 
 export function hasDemoLink(readme: string): boolean {
-  return /https?:\/\/[^\s)]+\.(vercel\.app|vercel\.com)[^\s)]*/i.test(readme) && !/TODO|your-demo-link|coming soon/i.test(readme.split("Live demo")[1]?.slice(0, 200) ?? "");
+  const section = readme.split("Live demo")[1]?.slice(0, 200) ?? "";
+  return /https:\/\/[^\s)*]+\.[a-z]{2,}[^\s)*]*/i.test(section) && !/TODO|your-demo-link|coming soon/i.test(section);
 }
 
 /**
