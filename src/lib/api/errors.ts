@@ -3,6 +3,7 @@ import { InvalidModelOutputError } from "@/lib/analysis/call";
 import { InvalidJsonError, ProviderError, RateLimitError } from "@/lib/llm/types";
 import { ExtractError } from "@/lib/pdf/extract";
 import { QuestionError } from "@/lib/qa/answer";
+import { LedgerUnavailableError } from "@/lib/spend/ledger";
 
 export type ApiErrorCode =
   | "FILE_TOO_LARGE"
@@ -15,6 +16,10 @@ export type ApiErrorCode =
   | "RATE_LIMITED"
   | "HUMAN_CHECK_FAILED"
   | "LIVE_DISABLED"
+  | "BUDGET_REACHED"
+  | "LEDGER_UNAVAILABLE"
+  | "TICKET_INVALID"
+  | "QUESTION_LIMIT"
   | "MODEL_OUTPUT_INVALID"
   | "MODEL_UNAVAILABLE"
   | "INTERNAL";
@@ -46,6 +51,22 @@ export class HumanCheckError extends Error {
   }
 }
 
+/** The daily or monthly AI spending ceiling has been reached. */
+export class BudgetReachedError extends Error {
+  constructor(public scope: "day" | "month") {
+    super(`The ${scope} spending ceiling has been reached.`);
+    this.name = "BudgetReachedError";
+  }
+}
+
+/** A question came without a valid ticket for the document, or the document has used up its questions. */
+export class TicketError extends Error {
+  constructor(public reason: "unknown" | "none_left" | "too_big") {
+    super(`Question refused: ${reason}.`);
+    this.name = "TicketError";
+  }
+}
+
 export class BadRequestError extends Error {
   constructor(
     message: string,
@@ -68,6 +89,23 @@ export function toApiError(err: unknown): { status: number; body: ApiErrorBody }
 
   if (err instanceof LiveDisabledError) {
     return make(503, "LIVE_DISABLED", "Live analysis is switched off on this demo. Try the sample contract instead.");
+  }
+  if (err instanceof BudgetReachedError) {
+    return make(
+      503,
+      "BUDGET_REACHED",
+      err.scope === "day"
+        ? "Unwafffle has used up its AI budget for today. It starts again at midnight UTC. The sample contract still works."
+        : "Unwafffle has used up its AI budget for this month. It starts again on the 1st (UTC). The sample contract still works.",
+    );
+  }
+  if (err instanceof LedgerUnavailableError) {
+    return make(503, "LEDGER_UNAVAILABLE", "Analysis is paused for a moment while we check our usage limits. Please try again shortly.");
+  }
+  if (err instanceof TicketError) {
+    if (err.reason === "none_left") return make(429, "QUESTION_LIMIT", "You have used all the questions for this document. Analyse it again to ask more.");
+    if (err.reason === "too_big") return make(400, "BAD_REQUEST", "That request does not match the document that was analysed.");
+    return make(403, "TICKET_INVALID", "This document's session has ended, so it cannot take more questions. Analyse it again to ask more.");
   }
   if (err instanceof TooManyRequestsError) {
     return make(429, "RATE_LIMITED", `You are going a little fast. Please wait about ${err.retryAfterSeconds} seconds and try again.`, err.retryAfterSeconds);

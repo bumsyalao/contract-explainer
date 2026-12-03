@@ -44,10 +44,13 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
   const [text, setText] = useState("");
   const [items, setItems] = useState<Item[]>([]);
   const nextId = useRef(1);
-  // Questions that went to the AI for this document. Saved sample answers and declined questions cost nothing, so they are not counted.
+  // A document analysed here comes with a ticket, and the server keeps the count, so what it says is what counts.
+  // The saved sample has no ticket, so its few live questions are counted in this browser. Saved answers and declined
+  // questions cost nothing, so they are not counted either way.
   const [used, setUsed] = useState(0);
-  const maxQuestions = publicLimits().maxQuestions;
-  const left = questionsLeft(maxQuestions, used);
+  const [serverLeft, setServerLeft] = useState<number | null>(data.ticket?.questionsLeft ?? null);
+  const maxQuestions = data.ticket?.total ?? publicLimits().maxQuestions;
+  const left = serverLeft ?? questionsLeft(maxQuestions, used);
   const busy = items.some((i) => i.state.kind === "loading");
   const suggestions = saved ? saved.map((s) => s.question) : GENERIC_SUGGESTIONS;
 
@@ -95,11 +98,14 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
     setItems((prev) => [{ id, question, sentAs: sent.changed ? sent.text : null, state: { kind: "loading" } }, ...prev]);
     setUsed((n) => n + 1);
     try {
-      const result = await askQuestion(sent.text, data.clauses);
+      const result = await askQuestion(sent.text, data.clauses, data.ticket?.id);
+      if ("questionsLeft" in result && typeof result.questionsLeft === "number") setServerLeft(result.questionsLeft);
       patch(id, { kind: "done", result, saved: false });
     } catch (err) {
-      // No answer came back, so the question does not use up one of the few.
+      // No answer came back, so the question does not use up one of the few. The server gives it back too.
       setUsed((n) => Math.max(0, n - 1));
+      // The server says there are none left, or the ticket has run out of time.
+      if (err instanceof ApiClientError && (err.code === "QUESTION_LIMIT" || err.code === "TICKET_INVALID")) setServerLeft(0);
       patch(id, {
         kind: "error",
         message: err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.",

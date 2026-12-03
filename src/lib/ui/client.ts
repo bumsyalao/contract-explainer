@@ -57,12 +57,13 @@ export async function loadSample(): Promise<SampleResponse> {
   return parse<SampleResponse>(await send("/api/sample"));
 }
 
-export async function askQuestion(question: string, clauses: Clause[]): Promise<AskResponse> {
+/** `ticket` is the one the analysis was given. The saved sample has none. */
+export async function askQuestion(question: string, clauses: Clause[], ticket?: string): Promise<AskResponse> {
   return parse<AskResponse>(
     await send("/api/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question, clauses }),
+      body: JSON.stringify({ question, clauses, ...(ticket ? { ticket } : {}) }),
     }),
   );
 }
