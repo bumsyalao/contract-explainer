@@ -19,7 +19,7 @@ const FAQ = [
   },
   {
     q: "Are my documents stored?",
-    a: "No. Unwafffle has no database and does not save your documents or your questions. Read the details on the privacy and trust page.",
+    a: "No. Unwafffle does not save your documents or your questions. Read the details on the privacy and trust page.",
     link: { href: "/privacy-and-trust", label: "Privacy and trust" },
   },
   {

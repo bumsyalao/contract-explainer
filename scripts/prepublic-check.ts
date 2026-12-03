@@ -141,7 +141,7 @@ async function checkPdfs() {
   if (wrangler === null) add("WARN", "No wrangler.jsonc found, so the Cloudflare config was not checked");
   else {
     const problems = wranglerProblems(wrangler);
-    check(problems.length === 0, "wrangler.jsonc keeps logging off and has a rate limiter for each limited route", "wrangler.jsonc problems", problems.join(", "));
+    check(problems.length === 0, "wrangler.jsonc keeps logging off, has a rate limiter for each limited route and has the spending ledger", "wrangler.jsonc problems", problems.join(", "));
   }
   const ignore = existsSync(".gitignore") ? readFileSync(".gitignore", "utf8") : "";
   check(/\.dev\.vars/.test(ignore) && /\.open-next/.test(ignore), ".gitignore covers .dev.vars and the Cloudflare build output", ".gitignore must cover .dev.vars and .open-next");

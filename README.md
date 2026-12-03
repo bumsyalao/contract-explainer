@@ -231,7 +231,7 @@ npm run dev                    # http://localhost:3000
 ```
 
 The sample contract works without a key. Your key stays on the server and is never sent to
-the browser. Nothing is stored: files are read in memory and forgotten when the request ends.
+the browser. No text is stored: files are read in memory and forgotten when the request ends.
 
 ```bash
 npm test                       # unit tests, no network
@@ -270,6 +270,7 @@ Still mine to do, before real documents:
 - [ ] Check that mail sent to `support@unwafffle.com` arrives.
 - [ ] Get the terms, privacy and disclaimer pages written, and replace the "being prepared" placeholders.
 - [x] Size limits raised for the launch: 30 pages, 36000 tokens, set in `wrangler.jsonc` and the deploy workflow, with 5 questions a document (D29). Measure one real 30 page document and check the Groq spending cap before sharing widely.
+- [x] Spending ledger: daily ($1.50) and monthly ($4.00) ceilings and a server-side question count, in a Durable Object (D30). After the first deploy, check the Worker's bindings in the dashboard show `LEDGER`.
 - [ ] Re-run the evals on the paid key (`npx tsx evals/run.ts --provider groq-large`, then `evals/report.ts`) and read the results.
 - [ ] Disconnect the old Vercel project, now that the site is on Cloudflare.
 
@@ -279,8 +280,10 @@ Still mine to do, before real documents:
 - **You choose what to redact** before anything is sent. Only the redacted text goes out, and
   questions you type are redacted the same way. The tool cannot find every name or address,
   so read the preview.
-- **The app stores nothing.** There is no database and no account, and the server forgets the
-  text when the request ends.
+- **The app does not store your text.** There is no account, and the server forgets the document
+  and your questions when the request ends. It does keep a small ledger of numbers (money used today
+  and this month, and for each analysis a random ticket with its questions left and the document's
+  length, deleted after 12 hours), so no one can run up the AI bill. No text, no address (D30).
 - **The AI provider** receives the redacted text when live analysis is on. Groq says it does not
   keep inference requests by default, though it may log them for up to 30 days to troubleshoot
   or investigate abuse, and zero data retention switches that off.

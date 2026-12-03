@@ -6,13 +6,14 @@
  *                        only about 2 to 3 real contract pages. This is the limit that controls cost. 36000 fits 30 dense pages.
  *   MAX_PAGES            most pages one document may have. Default 40.
  *   MAX_UPLOAD_MB        largest PDF the browser will read. Default 4.
- *   MAX_QUESTIONS        most follow-up questions one document may be asked in the browser. Default 5.
+ *   MAX_QUESTIONS        most follow-up questions one analysed document may be asked. Default 5. The server counts them.
  *
  * The first two are enforced on the server and read at request time. The browser also checks pages,
  * file size and the question count early, so it reads NEXT_PUBLIC_MAX_PAGES, NEXT_PUBLIC_MAX_UPLOAD_MB
  * and NEXT_PUBLIC_MAX_QUESTIONS, which are fixed when the site is built. When raising a limit, set both
- * the server and the public variable. The question count is a browser-side limit only: the server keeps
- * no record of a document, so it cannot count questions itself (see DECISIONS.md, D29).
+ * the server and the public variable. The server enforces the question count with the spending ledger
+ * (src/lib/spend, DECISIONS.md D30) and tells the browser how many are left. Only the saved sample, which has no
+ * ticket, is counted in the browser.
  * Every value is clamped to a ceiling so a typo cannot remove the protection.
  */
 

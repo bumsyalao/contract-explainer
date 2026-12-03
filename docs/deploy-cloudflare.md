@@ -104,9 +104,33 @@ controls cost, because every analysis sends the whole document to the model twic
 costs about 1 to 1.5 cents to analyse and a question about it about 0.4 cents, at Groq's list prices. Measure a real
 30 page document on the live site and check the Groq console before sharing widely.
 
-A document may be asked 5 follow-up questions (`MAX_QUESTIONS`). That count lives in the browser, because the server
-keeps nothing about a document, so it stops ordinary use but not someone sending requests by hand. The hard stop against
-that is Groq's own spending cap. See DECISIONS.md, D29.
+A document may be asked 5 follow-up questions (`MAX_QUESTIONS`). The server counts them, using the spending ledger below.
+
+## The spending ledger
+
+One Durable Object, `LedgerObject` (`src/lib/spend`), keeps a few numbers shared by every copy of the Worker:
+
+- How much AI use has been spent today and this month. Each analysis and each question holds back an estimate before
+  it runs, is corrected to the real cost from the token counts afterwards, and gives the money back if the AI service
+  fails. When today's or this month's ceiling would be passed, people get a friendly "budget used up" message and the
+  sample still works. The ceilings are `DAILY_SPEND_LIMIT_USD` (1.50) and `MONTHLY_SPEND_LIMIT_USD` (4.00) in
+  `wrangler.jsonc`. Keep the monthly one under the cap you set in Groq's console, because ours is an estimate (token
+  counts plus a 15% margin, at the list prices in `src/lib/spend/cost.ts`) and theirs is the real bill.
+- For each analysed document, a random ticket with how many questions are left and how long the document was. A question
+  needs its ticket, so questions cannot be asked without analysing a document first (which needs the human check), and
+  the count cannot be got round by sending requests by hand. Tickets are deleted after 12 hours.
+
+It holds no text, no addresses and nothing that names a person. If the ledger cannot be reached, analysis and questions
+pause rather than run unwatched. The saved sample can be asked about without a ticket, because it is public and costs
+about a third of a cent a question, but it still counts against the ceilings.
+
+`wrangler.jsonc` points `main` at `cloudflare/worker.mjs`, which re-exports the OpenNext Worker and adds the
+`LedgerObject` class. The first deploy runs the migration that creates it. The safety checklist fails if the binding,
+the migration or the ceilings are removed. Locally, `next dev` and tests count in memory; `npm run cf:preview` uses a
+real Durable Object.
+
+To see where the day stands, there is no page for it yet. If the budget runs out, the message appears on the site, and
+Groq's console shows the real spend.
 
 ## Settings that need a new build
 
