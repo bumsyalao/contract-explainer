@@ -223,6 +223,15 @@ describe("the tokens", () => {
     expect(block(".premium__inner")).toContain("max-width: var(--container)");
   });
 
+  it("makes each scrolling pane a positioned container, so hidden labels cannot stretch the page past the footer", () => {
+    // .sr-only is position: absolute. In a pane with overflow it must be contained by the pane, or it escapes the pane's
+    // clipping and adds blank scrolling space below the footer (seen on the redaction review).
+    const pane = /\n\.pane \{[^}]*\}/.exec(css)?.[0] ?? "";
+    expect(pane).toContain("position: relative");
+    expect(pane).toContain("overflow-y: auto");
+    expect(/\n\.sr-only \{[^}]*\}/.exec(css)?.[0]).toContain("position: absolute");
+  });
+
   it("sets headings, bold text and table headers explicitly, so browser defaults never apply", () => {
     expect(css).toMatch(/h1,\s*h2,\s*h3,\s*h4 \{[^}]*font-family: var\(--font-serif\);[^}]*font-weight: 500;/);
     for (const h of ["h1", "h2", "h3", "h4"]) expect(css, h).toMatch(new RegExp(`\\n${h} \\{[^}]*font-size: var\\(--text-`));
