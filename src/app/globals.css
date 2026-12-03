@@ -438,7 +438,13 @@ th {
   height: calc(100dvh - var(--chrome-h));
 }
 
+/*
+ * A pane scrolls on its own. It is also positioned, so anything absolutely positioned inside it, such as the
+ * visually hidden labels (.sr-only), stays inside the pane. Without this they sit at their place in the pane's
+ * long content but are not clipped by it, and stretch the whole page past the footer.
+ */
 .pane {
+  position: relative;
   min-width: 0;
   overflow-y: auto;
 }

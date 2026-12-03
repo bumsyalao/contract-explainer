@@ -677,6 +677,14 @@ are "decided, not built yet".
 - Checked in a real browser at 375, 768, 1280 and 1536px: the banner spans the full viewport at every width with no sideways scroll, the four points sit in one row from 1280px and stack on a phone, and contrast is 6.6 or more for text on the desk colour, 5.1 for links, 12.3 for text on the highlight and 12.8 for text on the banner. Tests in `src/design-system.test.ts` keep the highlight, the plain columns and the full-width banner from drifting.
 - Status: built on the `home-privacy-banner` branch, not yet merged.
 
+## D32. Blank space below the footer on the redaction review
+
+- Bug (reported by the owner): on `/tools/redact`, after opening the example, the page could be scrolled past the footer into a tall empty area. On the live site the page measured 1960px while the footer ended at 1093px.
+- Cause: the review has two panes that scroll on their own. The "add a detail" row at the bottom of the left pane holds two visually hidden labels (`.sr-only`, which is `position: absolute`). Nothing around them was positioned, so they were not held inside the pane. They kept their place in the pane's long content, about 1960px down the page, but the pane's scrolling did not clip them, so they stretched the scrollable area of the whole page. Only the redaction review has such labels at the bottom of a pane, which is why the contract tool did not show it.
+- Fix: `.pane` is now `position: relative`, so anything absolutely positioned inside a pane stays inside it. One line of CSS. The pane still scrolls to its last item.
+- Checked in a real browser at 375 and 1280px on 12 pages and 8 tool states (the redaction example with each preview and "Select none", and the contract sample with each tab): in every one the page ends exactly at the bottom of the footer. A test in `src/design-system.test.ts` keeps `.pane` positioned.
+- Status: built on the `fix-redact-footer` branch, not yet merged.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.
