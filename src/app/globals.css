@@ -1273,6 +1273,16 @@ th {
   box-decoration-break: clone;
 }
 
+/* A solid highlighter box behind a phrase in running text (the privacy section). The marker-band above is for large type. */
+.marker-fill {
+  padding: 0 0.25em;
+  background: var(--marker);
+  border-radius: 2px;
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 .menu {
   position: relative;
 }
@@ -1760,8 +1770,13 @@ a.menu__item:hover {
   border-top: 1px solid var(--line);
 }
 
+/* Privacy: the desk colour, a rule under the heading, and four plain columns rather than boxed cards. */
 .band--trust {
-  background: var(--panel);
+  background: var(--desk);
+}
+
+.band--trust .sechead {
+  margin-bottom: var(--space-6);
 }
 
 .band__inner {
@@ -1799,6 +1814,12 @@ a.menu__item:hover {
   gap: var(--space-4);
 }
 
+.trust {
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
 @media (min-width: 48rem) {
   .ways {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1815,8 +1836,7 @@ a.menu__item:hover {
   }
 }
 
-.way,
-.trust__point {
+.way {
   padding: var(--space-5);
   background: var(--paper);
   border: 1px solid var(--line);
@@ -1870,10 +1890,11 @@ a.menu__item:hover {
   color: var(--action);
 }
 
+/* The closing banner runs the full width of the page. Its content sits in the same container as every other section. */
 .premium {
   padding: var(--space-9) 0;
-  background: var(--paper);
-  border-top: 1px solid var(--line);
+  background: var(--ink);
+  color: #ffffff;
 }
 
 .premium__inner {
@@ -1888,14 +1909,10 @@ a.menu__item:hover {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-5) var(--space-6);
-  padding: var(--space-7);
-  background: var(--ink);
-  border-radius: var(--radius-lg);
-  color: #ffffff;
 }
 
 .premium__line {
-  max-width: 36rem;
+  max-width: 40rem;
   margin-top: var(--space-3);
   font-size: var(--text-lg);
   line-height: var(--lh-lg);
@@ -1903,8 +1920,12 @@ a.menu__item:hover {
 }
 
 .premium .btn--primary {
+  min-height: 3.25rem;
+  padding: 0 var(--space-6);
   background: var(--marker);
   color: var(--ink);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
 }
 
 .premium .btn--primary:hover:not(:disabled) {
@@ -2319,10 +2340,6 @@ a.menu__item:hover {
 
   .sechead {
     margin-bottom: var(--space-6);
-  }
-
-  .premium__block {
-    padding: var(--space-5);
   }
 }
 

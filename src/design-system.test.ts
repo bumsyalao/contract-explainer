@@ -201,6 +201,28 @@ describe("the tokens", () => {
     expect(readFileSync(path.join(root, "src/app/page.tsx"), "utf8")).toMatch(/<span className="marker-band">understand<\/span>/);
   });
 
+  it("highlights 'word for word' in the privacy section with the solid marker box", () => {
+    const trust = readFileSync(path.join(root, "src/components/home/TrustSection.tsx"), "utf8");
+    expect(trust).toMatch(/<span className="marker-fill">word for word<\/span>/);
+    expect(/\n\.marker-fill \{[^}]*\}/.exec(css)?.[0]).toContain("background: var(--marker)");
+  });
+
+  it("shows the privacy points as plain columns on the desk colour, with a rule under the heading", () => {
+    const block = (selector: string) => new RegExp(`\\n${selector.replace(/[.]/g, "\\.")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
+    expect(block(".band--trust")).toContain("background: var(--desk)");
+    expect(css.match(/\n\.trust \{[^}]*\}/g)?.join("")).toContain("border-top: 1px solid var(--line)");
+    // The points are not cards: only .way has the box.
+    expect(css).not.toMatch(/\.trust__point\s*\{[^}]*(border|background)/);
+    expect(css).not.toMatch(/\.way,\s*\.trust__point/);
+  });
+
+  it("runs the closing banner the full width of the page, with its content in the shared container", () => {
+    const block = (selector: string) => new RegExp(`\\n${selector.replace(/[.]/g, "\\.")} \\{[^}]*\\}`).exec(css)?.[0] ?? "";
+    expect(block(".premium")).toContain("background: var(--ink)");
+    expect(block(".premium__block")).not.toMatch(/background|border-radius|padding/);
+    expect(block(".premium__inner")).toContain("max-width: var(--container)");
+  });
+
   it("sets headings, bold text and table headers explicitly, so browser defaults never apply", () => {
     expect(css).toMatch(/h1,\s*h2,\s*h3,\s*h4 \{[^}]*font-family: var\(--font-serif\);[^}]*font-weight: 500;/);
     for (const h of ["h1", "h2", "h3", "h4"]) expect(css, h).toMatch(new RegExp(`\\n${h} \\{[^}]*font-size: var\\(--text-`));
