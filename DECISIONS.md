@@ -670,6 +670,13 @@ are "decided, not built yet".
 - Limits of the design: the estimate is not the bill (Groq's console is). One Durable Object handles every request, which is far more than this site needs but is a single point to remember if it ever grows a lot. Someone with many addresses who passes the human check each time can still use up the day's budget, which is what the daily ceiling is for. There is no page that shows the day's spend yet.
 - Status: built on the `launch-limits` branch with D29, not yet merged.
 
+## D31. Privacy section and closing banner follow the owner's reference screenshot
+
+- Privacy ("How your document is handled"): the desk colour instead of the off-white panel, no introduction line, a rule under the heading, and the four points as plain columns (no box, border or background) with the title at 16px and 500 and the text at 14px. The note and the two links sit under the columns as before. "word for word" in the fourth point has a solid yellow highlighter box (`.marker-fill`, a new small class). The shared `.marker-band` (a strip under the lower half of the letters) stays for the wordmark and the headline, because a strip suits large type and a box suits a phrase in small text. Only the layout of the screenshot was followed. The wording is the current wording ("Your text is not saved", and the zero data retention note), not the older text visible in the screenshot, so the page does not claim "no database" (see D30).
+- Closing banner ("Less waffle, more clarity"): it runs the full width of the page as a dark band, with no rounded block inside a paper band. Its content sits in the same 72rem container as every other section. The paragraph can run to 40rem, and the button is 52px tall with 18px text, as in the screenshot. That is a judgement call: D28 kept buttons at 40px, and this one is larger because the screenshot shows it larger. Putting it back is a two-line change in `.premium .btn--primary`.
+- Checked in a real browser at 375, 768, 1280 and 1536px: the banner spans the full viewport at every width with no sideways scroll, the four points sit in one row from 1280px and stack on a phone, and contrast is 6.6 or more for text on the desk colour, 5.1 for links, 12.3 for text on the highlight and 12.8 for text on the banner. Tests in `src/design-system.test.ts` keep the highlight, the plain columns and the full-width banner from drifting.
+- Status: built on the `home-privacy-banner` branch, not yet merged.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.
