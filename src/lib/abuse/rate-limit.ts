@@ -10,6 +10,8 @@
  * Nothing about the visitor is stored except an address and a count, for at most one window.
  */
 
+import { cloudflareEnv } from "@/lib/cloudflare-env";
+
 export type RateDecision = { allowed: boolean; retryAfterSeconds: number };
 
 export interface RateLimiter {
@@ -73,12 +75,6 @@ export function perMinute(route: LimitedRoute, env: Record<string, string | unde
   const raw = env[`RATE_LIMIT_${route.toUpperCase()}_PER_MIN`];
   const n = Number(raw);
   return raw !== undefined && raw.trim() !== "" && Number.isFinite(n) && n >= 1 ? Math.min(Math.floor(n), 10_000) : DEFAULT_PER_MINUTE[route];
-}
-
-/** The Cloudflare bindings, if this code is running on a Worker. */
-function cloudflareEnv(): Record<string, unknown> | undefined {
-  const ctx = (globalThis as Record<symbol, unknown>)[Symbol.for("__cloudflare-context__")] as { env?: Record<string, unknown> } | undefined;
-  return ctx?.env;
 }
 
 const memory = new Map<LimitedRoute, MemoryRateLimiter>();

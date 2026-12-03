@@ -6,8 +6,12 @@ import { isVerdictQuestion } from "@/lib/qa/verdict";
 import { MAX_QUESTION_CHARS } from "@/lib/qa/prompts";
 import { analyzeText } from "@/lib/pipeline/analyze-document";
 import { assertReadablePages } from "@/lib/pdf/pages";
-import { BadRequestError, describeForLog, LiveDisabledError, toApiError } from "./errors";
+import { costMicros, estimateAnalysisMicros, estimateQuestionMicros } from "@/lib/spend/cost";
+import { getLedger, LedgerUnavailableError, type Ledger } from "@/lib/spend/ledger";
+import { quietly, reserveOrStop, sameClauses, wasNotBilled } from "@/lib/spend/guard";
+import { BadRequestError, describeForLog, LiveDisabledError, TicketError, toApiError } from "./errors";
 import { isLiveEnabled } from "./live";
+import { SAMPLE_CACHE } from "./sample";
 
 const JSON_HEADERS = { "Cache-Control": "no-store" };
 
@@ -18,10 +22,12 @@ function errorResponse(err: unknown): Response {
   return Response.json(body, { status, headers: JSON_HEADERS });
 }
 
-/** The browser sends the clauses back with each question, because the server stores nothing. */
+/** The browser sends the clauses back with each question, because the server keeps no copy of the document. */
 const askBodySchema = (limits: Limits) =>
   z.object({
     question: z.string(),
+    /** Proves the document was analysed here, and counts its questions. Not needed for the saved sample. */
+    ticket: z.string().max(64).optional(),
     clauses: z
       .array(
         z.object({
@@ -40,6 +46,7 @@ export async function handleAsk(
   req: Request,
   getProvider: () => LlmProvider,
   live: () => boolean = isLiveEnabled,
+  ledger: () => Ledger = getLedger,
 ): Promise<Response> {
   try {
     if (!live()) throw new LiveDisabledError();
@@ -69,11 +76,57 @@ export async function handleAsk(
       return Response.json({ status: "declined", reason: "overall_verdict" }, { headers: JSON_HEADERS });
     }
 
-    const result = await answerQuestion(getProvider(), parsed.data.clauses, question);
+    const { clauses } = parsed.data;
+    const provider = getProvider();
+    const chars = clauses.reduce((n, c) => n + c.text.length, 0);
+    const book = ledger();
+
+    // A question about a document needs the ticket its analysis was given, and uses up one of the document's questions.
+    // The saved sample is public and tiny, so it needs none.
+    let ticket: string | null = null;
+    let questionsLeft: number | undefined;
+    if (!sameClauses(clauses, SAMPLE_CACHE.analysis.clauses)) {
+      if (!parsed.data.ticket) throw new TicketError("unknown");
+      const taken = await book.takeQuestion(parsed.data.ticket, chars);
+      if (!taken.ok) throw new TicketError(taken.reason);
+      ticket = parsed.data.ticket;
+      questionsLeft = taken.questionsLeft;
+    }
+    const giveBackQuestion = async () => {
+      if (ticket === null) return;
+      await quietly(() => book.giveBackQuestion(ticket!));
+      if (questionsLeft !== undefined) questionsLeft += 1;
+    };
+
+    const estimate = estimateQuestionMicros(provider.model, chars);
+    try {
+      await reserveOrStop(book, estimate);
+    } catch (err) {
+      await giveBackQuestion();
+      throw err;
+    }
+
+    let result;
+    try {
+      result = await answerQuestion(provider, clauses, question);
+    } catch (err) {
+      if (wasNotBilled(err)) {
+        await quietly(() => book.adjust(-estimate));
+        await giveBackQuestion();
+      }
+      throw err;
+    }
+    if (result.stats) {
+      await quietly(() => book.adjust(costMicros(provider.model, result.stats!.inputTokens, result.stats!.outputTokens) - estimate));
+    } else {
+      // No model call was made, so nothing was spent and the question does not count.
+      await quietly(() => book.adjust(-estimate));
+      await giveBackQuestion();
+    }
     // Do not send token stats to the browser.
     const { stats: _stats, ...publicResult } = result;
     void _stats;
-    return Response.json(publicResult, { headers: JSON_HEADERS });
+    return Response.json(questionsLeft === undefined ? publicResult : { ...publicResult, questionsLeft }, { headers: JSON_HEADERS });
   } catch (err) {
     return errorResponse(err);
   }
@@ -96,6 +149,7 @@ export async function handleAnalyzeText(
   req: Request,
   getProvider: () => LlmProvider,
   live: () => boolean = isLiveEnabled,
+  ledger: () => Ledger = getLedger,
 ): Promise<Response> {
   try {
     if (!live()) throw new LiveDisabledError();
@@ -119,7 +173,26 @@ export async function handleAnalyzeText(
     if (pages.some((p, i) => p.page !== i + 1)) throw new BadRequestError("Pages must be numbered 1, 2, 3 and so on.");
     assertReadablePages(pages);
 
-    return Response.json(await analyzeText(getProvider(), pages), { headers: JSON_HEADERS });
+    const provider = getProvider();
+    const chars = pages.reduce((n, p) => n + p.text.length, 0);
+    const book = ledger();
+
+    // Hold back an estimated cost first, and stop if today's or this month's ceiling would be passed.
+    const estimate = estimateAnalysisMicros(provider.model, chars);
+    await reserveOrStop(book, estimate);
+    let result;
+    let ticket;
+    try {
+      ticket = await book.openDocument(chars, limits.maxQuestions);
+      result = await analyzeText(provider, pages);
+    } catch (err) {
+      // The ledger failing to open a ticket happens before any model call, so that is also given back.
+      if (wasNotBilled(err) || err instanceof LedgerUnavailableError) await quietly(() => book.adjust(-estimate));
+      throw err;
+    }
+    // Replace the estimate with what the call really cost.
+    await quietly(() => book.adjust(costMicros(result.model, result.usage.inputTokens, result.usage.outputTokens) - estimate));
+    return Response.json({ ...result, ticket: { id: ticket.ticket, questionsLeft: ticket.questionsLeft, total: limits.maxQuestions } }, { headers: JSON_HEADERS });
   } catch (err) {
     return errorResponse(err);
   }

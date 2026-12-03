@@ -9,7 +9,7 @@ import { SectionHeading } from "./SectionHeading";
 const POINTS = [
   { title: "Read on your device", text: "Your PDF is opened in your browser. The file and its original text stay on your device." },
   { title: "You choose what to redact", text: "Before anything is sent, you see what looks personal and choose what to replace. The tool cannot find everything, so you check it." },
-  { title: "Nothing is stored", text: "Unwafffle has no database. It does not save your documents or your questions." },
+  { title: "Your text is not saved", text: "Unwafffle does not save your documents or your questions, and it has no accounts yet." },
   { title: "Checked against your words", text: "Every point quotes your document word for word. If a quote cannot be found in the text, the point is dropped." },
 ];
 

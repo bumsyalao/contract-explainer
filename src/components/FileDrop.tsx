@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { uploadLimitMb } from "@/lib/ui/file-check";
+import { pageLimit, uploadLimitMb } from "@/lib/ui/file-check";
 
 type Props = {
   onFile: (file: File) => void;
@@ -44,7 +44,7 @@ export function FileDrop({ onFile, note }: Props) {
         Choose a PDF
       </label>
       <p className="drop__hint">
-        or drop one here. Text-based PDFs only, up to {uploadLimitMb()} MB.{note ? ` ${note}` : ""}
+        or drop one here. Text-based PDFs only, up to {pageLimit()} pages and {uploadLimitMb()} MB.{note ? ` ${note}` : ""}
       </p>
     </div>
   );

@@ -2,7 +2,7 @@
   // Deploys the Next.js app to Cloudflare Workers with the OpenNext adapter. See docs/deploy-cloudflare.md.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "unwafffle",
-  "main": ".open-next/worker.js",
+  "main": "cloudflare/worker.mjs",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
@@ -26,11 +26,24 @@
     "GROQ_MODEL_SMALL": "openai/gpt-oss-20b",
     "GROQ_MODEL_COMPARE": "qwen/qwen3.8-27b",
     // The public site key for the human check. The matching secret, TURNSTILE_SECRET_KEY, is stored on Cloudflare.
-    "TURNSTILE_SITE_KEY": "0x4AAAAAAGdIKh83PwbElA0n"
-    // Size limits: raise these on a paid AI plan. Also set NEXT_PUBLIC_MAX_PAGES and NEXT_PUBLIC_MAX_UPLOAD_MB
-    // when building, because the browser checks them too.
-    // "MAX_DOCUMENT_TOKENS": "2000", "MAX_PAGES": "40", "MAX_UPLOAD_MB": "4"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGdIKh83PwbElA0n",
+    // Size limits, set for the launch: up to 30 pages. The token limit is the one that controls cost. 36000 estimated tokens
+    // is about 144,000 characters, so 30 dense pages (4,500 characters a page) still fit. The browser checks the page count
+    // too, so the deploy workflow builds with NEXT_PUBLIC_MAX_PAGES=30. Keep the two in step. The code defaults are 2000 and 40.
+    "MAX_DOCUMENT_TOKENS": "36000",
+    "MAX_PAGES": "30",
+    // Spending ceilings in US dollars (defaults 1.50 and 4). Analysis and questions pause when either is reached, and start
+    // again at midnight UTC or on the 1st. Keep the monthly one under the cap you set in the AI provider's console.
+    "DAILY_SPEND_LIMIT_USD": "1.50",
+    "MONTHLY_SPEND_LIMIT_USD": "4.00"
+    // Follow-up questions a document may be asked (default 5), and the PDF size in MB (default 4):
+    // "MAX_QUESTIONS": "5", "MAX_UPLOAD_MB": "4"
   },
+
+  // The spending ledger: one shared Durable Object that holds a few numbers (money used today and this month, and for each
+  // analysed document a ticket with its questions left). It never holds text or addresses. The class is in src/lib/spend.
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "LedgerObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LedgerObject"] }],
 
   // Per-address limits shared by every copy of the Worker. Period must be 10 or 60 seconds.
   // Keep the limits in step with DEFAULT_PER_MINUTE in src/lib/abuse/rate-limit.ts.

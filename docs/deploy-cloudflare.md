@@ -42,9 +42,11 @@ npx wrangler secret put TURNSTILE_SECRET_KEY
 
 ```bash
 NEXT_PUBLIC_SITE_URL=https://unwafffle.com
-# Only when you raise the limits on a paid AI plan:
-# NEXT_PUBLIC_MAX_PAGES=...
-# NEXT_PUBLIC_MAX_UPLOAD_MB=...
+# The size limits the browser checks. The deploy workflow sets NEXT_PUBLIC_MAX_PAGES to 30 for you.
+# Change it there, and MAX_PAGES in wrangler.jsonc, together:
+# NEXT_PUBLIC_MAX_PAGES=30
+# NEXT_PUBLIC_MAX_UPLOAD_MB=4
+# NEXT_PUBLIC_MAX_QUESTIONS=5
 ```
 
 ## Deploying automatically (GitHub Actions)
@@ -95,11 +97,47 @@ Two layers, and the first is yours to set up:
 The kill switch is `LIVE_ANALYSIS=off`. For the contract tool page it is read on every visit, so changing
 the variable in the dashboard takes effect straight away with no new deploy.
 
+## Size limits and what they cost
+
+The launch settings in `wrangler.jsonc` are `MAX_PAGES=30` and `MAX_DOCUMENT_TOKENS=36000`. The token limit is the one that
+controls cost, because every analysis sends the whole document to the model twice. As a rough guide, a 30 page contract
+costs about 1 to 1.5 cents to analyse and a question about it about 0.4 cents, at Groq's list prices. Measure a real
+30 page document on the live site and check the Groq console before sharing widely.
+
+A document may be asked 5 follow-up questions (`MAX_QUESTIONS`). The server counts them, using the spending ledger below.
+
+## The spending ledger
+
+One Durable Object, `LedgerObject` (`src/lib/spend`), keeps a few numbers shared by every copy of the Worker:
+
+- How much AI use has been spent today and this month. Each analysis and each question holds back an estimate before
+  it runs, is corrected to the real cost from the token counts afterwards, and gives the money back if the AI service
+  fails. When today's or this month's ceiling would be passed, people get a friendly "budget used up" message and the
+  sample still works. The ceilings are `DAILY_SPEND_LIMIT_USD` (1.50) and `MONTHLY_SPEND_LIMIT_USD` (4.00) in
+  `wrangler.jsonc`. Keep the monthly one under the cap you set in Groq's console, because ours is an estimate (token
+  counts plus a 15% margin, at the list prices in `src/lib/spend/cost.ts`) and theirs is the real bill.
+- For each analysed document, a random ticket with how many questions are left and how long the document was. A question
+  needs its ticket, so questions cannot be asked without analysing a document first (which needs the human check), and
+  the count cannot be got round by sending requests by hand. Tickets are deleted after 12 hours.
+
+It holds no text, no addresses and nothing that names a person. If the ledger cannot be reached, analysis and questions
+pause rather than run unwatched. The saved sample can be asked about without a ticket, because it is public and costs
+about a third of a cent a question, but it still counts against the ceilings.
+
+`wrangler.jsonc` points `main` at `cloudflare/worker.mjs`, which re-exports the OpenNext Worker and adds the
+`LedgerObject` class. The first deploy runs the migration that creates it. The safety checklist fails if the binding,
+the migration or the ceilings are removed. Locally, `next dev` and tests count in memory; `npm run cf:preview` uses a
+real Durable Object.
+
+To see where the day stands, there is no page for it yet. If the budget runs out, the message appears on the site, and
+Groq's console shows the real spend.
+
 ## Settings that need a new build
 
 `PAYMENTS_ENABLED` is read when the pages are built (the header needs it), so changing it needs a new
 build. `LIVE_ANALYSIS` for the routes and the contract tool page, the size limits (`MAX_DOCUMENT_TOKENS`,
-`MAX_PAGES`) and the rate limits are read at request time.
+`MAX_PAGES`) and the rate limits are read at request time. The browser copies of the limits (`NEXT_PUBLIC_MAX_PAGES`,
+`NEXT_PUBLIC_MAX_UPLOAD_MB`, `NEXT_PUBLIC_MAX_QUESTIONS`) need a new build.
 
 ## Logs
 

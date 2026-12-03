@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import type { AnalyzeResponse, AskResponse, SampleResponse } from "@/lib/api/types";
+import { publicLimits, questionsLeft } from "@/lib/limits";
 import { MAX_QUESTION_CHARS } from "@/lib/qa/limits";
 import { redactQuestion, type LabelEntry } from "@/lib/redact/redact";
 import { isOnlyForeign } from "@/lib/safety/foreign-text";
@@ -43,6 +44,13 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
   const [text, setText] = useState("");
   const [items, setItems] = useState<Item[]>([]);
   const nextId = useRef(1);
+  // A document analysed here comes with a ticket, and the server keeps the count, so what it says is what counts.
+  // The saved sample has no ticket, so its few live questions are counted in this browser. Saved answers and declined
+  // questions cost nothing, so they are not counted either way.
+  const [used, setUsed] = useState(0);
+  const [serverLeft, setServerLeft] = useState<number | null>(data.ticket?.questionsLeft ?? null);
+  const maxQuestions = data.ticket?.total ?? publicLimits().maxQuestions;
+  const left = serverLeft ?? questionsLeft(maxQuestions, used);
   const busy = items.some((i) => i.state.kind === "loading");
   const suggestions = saved ? saved.map((s) => s.question) : GENERIC_SUGGESTIONS;
 
@@ -82,13 +90,22 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
       return;
     }
 
+    // Each live question re-sends the whole document, so a document gets a few of them.
+    if (left === 0) return;
+
     // A name redacted from the contract must not slip out in a question, so redact it the same way.
     const sent = redactQuestion(question, labels);
     setItems((prev) => [{ id, question, sentAs: sent.changed ? sent.text : null, state: { kind: "loading" } }, ...prev]);
+    setUsed((n) => n + 1);
     try {
-      const result = await askQuestion(sent.text, data.clauses);
+      const result = await askQuestion(sent.text, data.clauses, data.ticket?.id);
+      if ("questionsLeft" in result && typeof result.questionsLeft === "number") setServerLeft(result.questionsLeft);
       patch(id, { kind: "done", result, saved: false });
     } catch (err) {
+      // No answer came back, so the question does not use up one of the few. The server gives it back too.
+      setUsed((n) => Math.max(0, n - 1));
+      // The server says there are none left, or the ticket has run out of time.
+      if (err instanceof ApiClientError && (err.code === "QUESTION_LIMIT" || err.code === "TICKET_INVALID")) setServerLeft(0);
       patch(id, {
         kind: "error",
         message: err instanceof ApiClientError ? err.message : "Something went wrong. Please try again.",
@@ -109,6 +126,11 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
             Ask about this contract
           </label>
           <p className="ask__hint">Answers come only from the document and quote the words they rely on.</p>
+          <p className="ask__hint" data-testid="questions-left">
+            {left === 0
+              ? `You have used the ${maxQuestions} questions for this document. Analyse it again to ask more.`
+              : `${left} of ${maxQuestions} questions left for this document.`}
+          </p>
           <div className="ask__row">
             <input
               id="question"
@@ -119,8 +141,9 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
               placeholder="For example: Can I end this early?"
               onChange={(e) => setText(e.target.value)}
               autoComplete="off"
+              disabled={left === 0}
             />
-            <button type="submit" className="btn btn--primary" disabled={busy || text.trim() === ""}>
+            <button type="submit" className="btn btn--primary" disabled={busy || left === 0 || text.trim() === ""}>
               Ask
             </button>
           </div>
@@ -134,7 +157,13 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
 
       <div className="chips" aria-label="Suggested questions">
         {suggestions.map((s) => (
-          <button key={s} type="button" className="chip" disabled={busy} onClick={() => void ask(s)}>
+          <button
+            key={s}
+            type="button"
+            className="chip"
+            disabled={busy || (left === 0 && !saved?.some((q) => q.question === s))}
+            onClick={() => void ask(s)}
+          >
             {s}
           </button>
         ))}

@@ -62,6 +62,8 @@ jobs:
       - name: Build
         env:
           NEXT_PUBLIC_SITE_URL: https://unwafffle.com
+          # The browser checks the page count before reading a PDF. Keep in step with MAX_PAGES in wrangler.jsonc.
+          NEXT_PUBLIC_MAX_PAGES: "30"
         run: npm run cf:build
 
       - name: Deploy

@@ -34,8 +34,13 @@ export default function Page() {
 
       <h2>What Unwafffle stores</h2>
       <p>
-        Nothing. There is no database and there are no accounts yet. Your document, its text and your questions are not saved on our side, and the text
-        is cleared from the page when you leave it. This site does not load analytics or advertising scripts.
+        Not your document, its text or your questions. There are no accounts yet, and the text is cleared from the page when you leave it. This site does
+        not load analytics or advertising scripts.
+      </p>
+      <p>
+        The one thing we do keep is a small tally of numbers, so that no one can run up the AI bill. It holds how much AI use has been spent today and
+        this month, and for each document you analyse a random ticket number with how many questions are left and how long the document was. A ticket
+        is deleted after 12 hours. The tally holds no text, no address and nothing that says who you are.
       </p>
 
       <h2>How every point is checked</h2>

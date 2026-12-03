@@ -7,6 +7,9 @@ import { publicLimits } from "@/lib/limits";
 /** The largest PDF the browser will read, in MB. Set with NEXT_PUBLIC_MAX_UPLOAD_MB when the site is built. */
 export const uploadLimitMb = () => publicLimits().maxUploadMb;
 
+/** The most pages the browser will read. Set with NEXT_PUBLIC_MAX_PAGES when the site is built. */
+export const pageLimit = () => publicLimits().maxPages;
+
 /** Checks we can do before reading, so people get an instant answer. */
 export function checkFile(file: File): string | null {
   const looksLikePdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");

@@ -138,5 +138,10 @@ export function wranglerProblems(text: string): string[] {
   const problems: string[] = [];
   if (/"observability"\s*:\s*\{[^}]*"enabled"\s*:\s*true/.test(code)) problems.push("Workers Logs are switched on");
   for (const name of ["ANALYZE_LIMITER", "ASK_LIMITER", "CHECKOUT_LIMITER"]) if (!code.includes(`"${name}"`)) problems.push(`no ${name} rate limiter`);
+  // The spending ledger. Without the binding the Worker refuses to run, so a deploy that lost it would take analysis down.
+  if (!/"durable_objects"\s*:\s*\{[^}]*"name"\s*:\s*"LEDGER"[^}]*"class_name"\s*:\s*"LedgerObject"/.test(code)) problems.push("no LEDGER Durable Object binding for the spending ledger");
+  if (!/"new_sqlite_classes"\s*:\s*\[[^\]]*"LedgerObject"/.test(code)) problems.push("no migration that creates the LedgerObject class");
+  if (!/"main"\s*:\s*"cloudflare\/worker\.mjs"/.test(code)) problems.push("main is not cloudflare/worker.mjs, which exports the ledger class");
+  for (const name of ["DAILY_SPEND_LIMIT_USD", "MONTHLY_SPEND_LIMIT_USD"]) if (!new RegExp(`"${name}"\\s*:\\s*"[0-9.]+"`).test(code)) problems.push(`${name} is not set`);
   return problems;
 }

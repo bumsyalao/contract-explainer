@@ -137,11 +137,24 @@ describe("findTrackers", () => {
 });
 
 describe("wranglerProblems", () => {
-  const ok = '{ "observability": { "enabled": false }, "ratelimits": [{"name":"ANALYZE_LIMITER"},{"name":"ASK_LIMITER"},{"name":"CHECKOUT_LIMITER"}] }';
+  const ok = `{
+    "main": "cloudflare/worker.mjs",
+    "observability": { "enabled": false },
+    "vars": { "DAILY_SPEND_LIMIT_USD": "1.50", "MONTHLY_SPEND_LIMIT_USD": "4.00" },
+    "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "LedgerObject" }] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LedgerObject"] }],
+    "ratelimits": [{"name":"ANALYZE_LIMITER"},{"name":"ASK_LIMITER"},{"name":"CHECKOUT_LIMITER"}]
+  }`;
   it("is quiet for a good config", () => expect(wranglerProblems(ok)).toEqual([]));
   it("flags logging switched on and missing limiters, and ignores comments", () => {
     expect(wranglerProblems(ok.replace("false", "true"))).toEqual(["Workers Logs are switched on"]);
-    expect(wranglerProblems('{ "ratelimits": [] }')).toHaveLength(3);
+    expect(wranglerProblems(ok.replace(/"ratelimits": \[.*\]/, '"ratelimits": []'))).toHaveLength(3);
     expect(wranglerProblems(`// "enabled": true\n${ok}`)).toEqual([]);
+  });
+  it("flags a config that lost the spending ledger", () => {
+    expect(wranglerProblems(ok.replace('"name": "LEDGER"', '"name": "OTHER"'))).toEqual(["no LEDGER Durable Object binding for the spending ledger"]);
+    expect(wranglerProblems(ok.replace("new_sqlite_classes", "new_classes"))).toEqual(["no migration that creates the LedgerObject class"]);
+    expect(wranglerProblems(ok.replace("cloudflare/worker.mjs", ".open-next/worker.js"))).toEqual(["main is not cloudflare/worker.mjs, which exports the ledger class"]);
+    expect(wranglerProblems(ok.replace('"DAILY_SPEND_LIMIT_USD": "1.50", ', ""))).toEqual(["DAILY_SPEND_LIMIT_USD is not set"]);
   });
 });

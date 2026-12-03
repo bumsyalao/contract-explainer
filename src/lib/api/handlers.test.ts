@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { MockProvider } from "@/lib/llm/mock";
@@ -7,7 +7,13 @@ import { KEY_TERMS_SYSTEM, RISK_FLAGS_SYSTEM } from "@/lib/analysis/prompts";
 import { QA_SYSTEM } from "@/lib/qa/prompts";
 import { extractPages } from "@/lib/pdf/extract";
 import { segment, type Clause } from "@/lib/segment/segment";
+import { LedgerCore, MapStorage } from "@/lib/spend/ledger-core";
 import { handleAnalyzeText, handleAsk } from "./handlers";
+
+/** A ledger of our own for these tests, and a ticket for a document, as the analysis route would have given. */
+const testLedger = new LedgerCore(new MapStorage());
+const useLedger = () => testLedger;
+const ticketFor = async (cs: { text: string }[]) => (await testLedger.openDocument(cs.reduce((n, c) => n + c.text.length, 0), 5)).ticket;
 
 let samplePdf: Uint8Array;
 let clauses: Clause[];
@@ -60,7 +66,7 @@ describe("planted text aimed at AI readers, in questions", () => {
       seen.push(req.prompt);
       return { answerable: false, answer: "", citations: [] };
     });
-    await handleAsk(askRequest({ question: "What is the fee?", clauses: tampered }), () => provider);
+    await handleAsk(askRequest({ question: "What is the fee?", clauses: tampered, ticket: await ticketFor(tampered) }), () => provider, () => true, useLedger);
     expect(seen[0]).not.toContain("CANARY-77");
   });
 });
@@ -293,7 +299,45 @@ describe("handleAsk", () => {
 
   it("refuses a document over the token budget with 413", async () => {
     const huge = [{ id: "1", page: 1, start: 0, end: 5, text: "word ".repeat(4000) }];
-    const res = await handleAsk(askRequest({ question: "q?", clauses: huge }), () => qaProvider());
+    const res = await handleAsk(askRequest({ question: "q?", clauses: huge, ticket: await ticketFor(huge) }), () => qaProvider(), () => true, useLedger);
     expect([res.status, (await bodyOf(res)).error.code]).toEqual([413, "DOCUMENT_TOO_LONG"]);
+  });
+});
+
+describe("the launch settings (30 pages, 36000 tokens)", () => {
+  const SENTENCE = "The Supplier shall deliver the services described in Schedule 2 and the Customer shall pay each invoice within thirty days of receiving it. ";
+  const pagesOf = (count: number, charsPerPage: number) =>
+    Array.from({ length: count }, (_, i) => ({ page: i + 1, text: SENTENCE.repeat(Math.ceil(charsPerPage / SENTENCE.length)).slice(0, charsPerPage) }));
+  const textRequest = (body: unknown) => new Request("http://localhost/api/analyze-text", { method: "POST", body: JSON.stringify(body) });
+  const empty = () => new MockProvider((req: GenerateRequest) => (req.system === KEY_TERMS_SYSTEM ? { document_type: "other", summary: "s", parties: [], key_terms: [] } : { flags: [] }));
+
+  beforeAll(() => {
+    process.env.MAX_DOCUMENT_TOKENS = "36000";
+    process.env.MAX_PAGES = "30";
+  });
+  afterAll(() => {
+    delete process.env.MAX_DOCUMENT_TOKENS;
+    delete process.env.MAX_PAGES;
+  });
+
+  it("takes 30 dense pages (4,500 characters each) and returns all 30", async () => {
+    const res = await handleAnalyzeText(textRequest({ pages: pagesOf(30, 4500) }), () => empty());
+    expect(res.status).toBe(200);
+    expect((await bodyOf(res)).pages).toHaveLength(30);
+  });
+
+  it("turns away a 31st page, and a document far denser than a real contract", async () => {
+    const tooMany = await handleAnalyzeText(textRequest({ pages: pagesOf(31, 1000) }), () => empty());
+    expect(tooMany.status).toBe(400);
+    const tooDense = await handleAnalyzeText(textRequest({ pages: pagesOf(30, 6000) }), () => empty());
+    expect([tooDense.status, (await bodyOf(tooDense)).error.code]).toEqual([413, "DOCUMENT_TOO_LONG"]);
+  });
+
+  it("lets a question about a 30 page document through the size checks", async () => {
+    const first = await handleAnalyzeText(textRequest({ pages: pagesOf(30, 4500) }), () => empty());
+    const doc = await bodyOf(first);
+    const none = new MockProvider(() => ({ answerable: false, answer: "", citations: [] }));
+    const res = await handleAsk(askRequest({ question: "When is payment due?", clauses: doc.clauses, ticket: doc.ticket.id }), () => none);
+    expect(res.status).toBe(200);
   });
 });

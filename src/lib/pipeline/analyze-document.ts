@@ -25,6 +25,11 @@ export type AnalyzeResponse = {
   droppedByReason: Partial<Record<DropReason, number>>;
   stats: VerifiedAnalysis["stats"];
   usage: { inputTokens: number; outputTokens: number; latencyMs: number };
+  /**
+   * Added by the route, not by the analysis. Needed to ask questions about this document. `questionsLeft` and `total`
+   * come from the server's ledger. The sample has no ticket.
+   */
+  ticket?: { id: string; questionsLeft: number; total: number };
 };
 
 /**
