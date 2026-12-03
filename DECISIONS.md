@@ -646,6 +646,16 @@ are "decided, not built yet".
 - Lighthouse on pricing and both tools (simulated mobile and desktop): performance 99 to 100, accessibility 100, best practices 100, SEO 100, layout shift 0, and the contrast audit passes everywhere.
 - Status: built. The typography pass (D26 to D28) is complete on the `design-typography` branch and not yet merged.
 
+## D29. Launch limits: 30 pages, 5 questions a document
+
+- Decision: the live site takes up to 30 pages (the owner chose 30 over the 15 I suggested for the first Instagram wave), 4 MB, and 5 follow-up questions per document. Set in `wrangler.jsonc` (`MAX_PAGES=30`, `MAX_DOCUMENT_TOKENS=36000`) and in the deploy workflow (`NEXT_PUBLIC_MAX_PAGES=30`, because the browser checks the page count). The code defaults stay small (2000 tokens, 40 pages, 5 questions), so a copy of the code never starts with the launch settings by accident.
+- Why 36000 tokens: the server estimates tokens as characters divided by 4. 30 dense legal pages (4,500 characters a page) come to about 34,000, and a typical contract page (3,000 characters) to 22,500. 36000 lets a dense 30 page document through and still rejects anything much larger. The old note that 2000 tokens is "about 7 pages" was wrong for real contracts: it is about 2 to 3 pages.
+- Cost estimate, from the saved eval runs (about 2 page contracts) scaled to 30 pages and Groq's list prices of $0.15 and $0.60 per million input and output tokens (dated 2026-11-23, not re-checked): one 30 page analysis is about $0.007 (light pages) to $0.016 (dense pages), about $0.011 typical. A question about it is about $0.004, because it re-sends the whole document. For 50 people with 2 contracts each that is about $0.73 to $1.57 with no questions, and about $2.2 typical with 3 questions per contract. The output size for long documents is extrapolated, not measured. Measure one real 30 page run.
+- The question cap (`MAX_QUESTIONS`, default 5, ceiling 50) is enforced in the browser only. Saved sample answers and declined verdict questions cost nothing and are not counted, and a question that fails with an error is given back. The server cannot count questions itself because it keeps nothing about a document, and a signed token that carried a count could be replayed, so it would only look like a limit. Someone sending requests by hand is not stopped by it.
+- What does stop that: Groq's own spending cap, which is a hard stop but also switches off real users, and the per-address rate limits and human check, which slow it down. The proper fix is a small shared counter (a Cloudflare Durable Object or KV) holding only numbers: a daily spend ceiling that pauses analysis, and a real per-document question count. It is not built yet. `/api/ask` has no human check, only the rate limit.
+- Not verified: Groq's tokens-a-minute limit for a call of about 35,000 tokens on the owner's plan. Try a real 30 page document on the live site.
+- Status: built on the `launch-limits` branch, not yet merged.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.

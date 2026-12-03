@@ -192,9 +192,10 @@ the checklist: on a later run it found 30 of 34 risks on the 7 contracts that co
 
 ## What it cannot do (yet)
 
-- **Long documents.** The free AI tier allows about 8,000 tokens a minute, so I cap
-  documents at roughly 7 pages and 4 MB by default. Longer ones get a clear message. The limits are settings
-  (`MAX_DOCUMENT_TOKENS`, `MAX_PAGES`, `MAX_UPLOAD_MB`), so a paid plan can raise them.
+- **Long documents.** The live site takes up to 30 pages and 4 MB, and a document can be asked 5 follow-up
+  questions. The code defaults are much smaller (2000 tokens, about 2 to 3 real pages), because the free AI tier
+  allows about 8,000 tokens a minute. Longer documents get a clear message. The limits are settings
+  (`MAX_DOCUMENT_TOKENS`, `MAX_PAGES`, `MAX_UPLOAD_MB`, `MAX_QUESTIONS`), so they can be raised or lowered.
 - **Scanned PDFs.** No OCR yet.
 - **Real contracts.** I wanted a local mode for private documents, but the models I would
   run locally do not fit on my machine, so even redacted text goes to a hosted AI service.
@@ -268,7 +269,7 @@ Still mine to do, before real documents:
 - [ ] Use a Workers Paid plan on Cloudflare (the free plan's processor time looks too small for page rendering).
 - [ ] Check that mail sent to `support@unwafffle.com` arrives.
 - [ ] Get the terms, privacy and disclaimer pages written, and replace the "being prepared" placeholders.
-- [ ] Raise the size limits only after the paid plan is on (`MAX_DOCUMENT_TOKENS`, `MAX_PAGES`, and the `NEXT_PUBLIC_` copies).
+- [x] Size limits raised for the launch: 30 pages, 36000 tokens, set in `wrangler.jsonc` and the deploy workflow, with 5 questions a document (D29). Measure one real 30 page document and check the Groq spending cap before sharing widely.
 - [ ] Re-run the evals on the paid key (`npx tsx evals/run.ts --provider groq-large`, then `evals/report.ts`) and read the results.
 - [ ] Disconnect the old Vercel project, now that the site is on Cloudflare.
 
