@@ -41,3 +41,8 @@ export const FOOTER_COLUMNS: { title: string; links: SiteLink[]; tools?: boolean
     ],
   },
 ];
+
+/** The tool pages are full-screen workspaces, so they have no footer. Every other page does. */
+export function showsFooter(pathname: string): boolean {
+  return !/^\/tools(\/|$)/.test(pathname);
+}

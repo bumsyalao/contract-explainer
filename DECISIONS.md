@@ -685,6 +685,14 @@ are "decided, not built yet".
 - Checked in a real browser at 375 and 1280px on 12 pages and 8 tool states (the redaction example with each preview and "Select none", and the contract sample with each tab): in every one the page ends exactly at the bottom of the footer. A test in `src/design-system.test.ts` keeps `.pane` positioned.
 - Status: built on the `fix-redact-footer` branch, not yet merged.
 
+## D33. No footer on the tool pages
+
+- Decision (owner): the tool pages (`/tools/redact` and `/tools/explain-contract`, and anything later under `/tools/`) have no footer. They are full-screen workspaces, and a footer under a two-pane workspace only added a second thing to scroll past. Every other page keeps its footer.
+- How: the footer stays in the root layout, wrapped in a small client component, `FooterGate`, that leaves it out for any path that starts with `/tools` (`showsFooter` in `src/lib/site.ts`, with a test). The page HTML leaves the footer out too, so there is no flash, and moving between a tool and another page by a link adds or removes it without a reload. A route group would have meant moving every other page.
+- Effect: on a desktop screen the tool pages no longer scroll as a page (the panes scroll inside). The footer links (Terms, Privacy, Disclaimer, About, Contact) are no longer one click away from a tool page. The header still has Tools, Pricing and Business, and the privacy and trust page is linked from the home page. If the legal links are wanted back on the tools, a one-line "Terms, Privacy, Disclaimer" note in the tool bar would do it.
+- Checked in a real browser at 375 and 1280px: no footer on either tool page, including the redaction review and the contract sample; a footer on the home, pricing, about, terms and privacy-and-trust pages; and following links between them adds and removes it correctly. The contract tool's first screen is 2px taller than an 800px window, which is its content height and is left alone.
+- Status: built on the `remove-tools-footer` branch.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.

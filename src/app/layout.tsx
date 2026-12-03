@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { inter, sourceSerif } from "./fonts";
+import { FooterGate } from "@/components/shell/FooterGate";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
 import "./globals.css";
@@ -29,7 +30,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="site">
           <SiteHeader />
           <div className="site__body">{children}</div>
-          <SiteFooter />
+          <FooterGate>
+            <SiteFooter />
+          </FooterGate>
         </div>
       </body>
     </html>
