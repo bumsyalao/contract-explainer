@@ -4,6 +4,9 @@
  */
 
 export const COMPANY = "DarVista Tech Consultancy FZ-LLC";
+export const COMPANY_URL = "https://darvistatech.com";
+/** The year in the footer. Set by hand, so it never changes by itself on a page that was built earlier. */
+export const COPYRIGHT_YEAR = 2026;
 export const CONTACT_EMAIL = "support@unwafffle.com";
 /** Where the code and the eval results are published. */
 export const REPO_URL = "https://github.com/bumsyalao/contract-explainer";
