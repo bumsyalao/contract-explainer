@@ -1492,6 +1492,118 @@ a.menu__item:hover {
   color: var(--ink-soft);
 }
 
+/* The demo: a recording of the real tool, in a plain browser-style frame, between the headline and the tool grid. */
+.demo {
+  max-width: 60rem;
+  margin: 0 auto var(--space-7);
+}
+
+.demo__frame {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  box-shadow: 0 2px 8px rgba(22, 33, 58, 0.06);
+}
+
+.demo__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.demo__dots {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.demo__dots i {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.demo__address {
+  flex: 0 1 22rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The screen keeps the recording's shape from the first paint, so the page does not shift when the video loads.
+ * Until it does, a plain drawing of the two panes stands in. A gradient is not an image to the browser, so it can
+ * never become the largest paint.
+ */
+.demo__screen {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  background: linear-gradient(to right, var(--panel) 0 45.45%, var(--line) 45.45% calc(45.45% + 1px), var(--desk) calc(45.45% + 1px) 100%);
+}
+
+.demo__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Pause and play. Small in the corner while it plays. Large in the middle when it waits to be started. */
+.demo__toggle {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.demo__toggle:hover {
+  border-color: var(--line-strong);
+}
+
+.demo__toggle--start {
+  right: 50%;
+  bottom: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+  transform: translate(50%, 50%);
+}
+
+.demo__caption {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  text-align: center;
+}
+
+.demo__caption a {
+  color: var(--action);
+  font-weight: 500;
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

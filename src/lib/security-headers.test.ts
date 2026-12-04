@@ -29,6 +29,10 @@ describe("content security policy", () => {
     expect(contentSecurityPolicy()).not.toMatch(/ws:/);
   });
 
+  it("allows video from this site only, for the home page demo", () => {
+    expect(prod["media-src"]).toEqual(["'self'"]);
+  });
+
   it("lets the PDF reader use a worker made in the browser", () => {
     expect(prod["worker-src"]).toEqual(["'self'", "blob:"]);
   });

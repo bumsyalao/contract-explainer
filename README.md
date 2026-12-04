@@ -39,6 +39,10 @@ The hosted site is for the sample contract and other made-up contracts only. Whe
 analysis is on, redacted text is sent to an AI service, and this tool cannot find every
 name or address, so please do not use a real contract or anything with personal details.
 
+![The sample contract in the Explain a contract tool: key terms, a risk opened to its highlighted clause, and a cited answer](public/demo/explain-contract.gif)
+
+To re-record this demo after the screens change, run `npm run build` and then `npm run demo:record` (needs ffmpeg and Playwright's Chromium). See D34 in DECISIONS.md.
+
 ## What you get
 
 - A short summary of what the agreement is and who is involved.
@@ -310,7 +314,7 @@ Still mine to do, before real documents:
 | `src/components`, `src/components/shell` | the tools' interfaces, and the shared header and footer |
 | `src/app/tools` | one page per live tool |
 | `evals` | the synthetic contracts, scorer and results |
-| `scripts` | sample builder and the checklist to run before going public |
+| `scripts` | sample builder, the checklist to run before going public, and `record-demo.ts`, which re-records the home page demo into `public/demo` |
 
 ## License
 

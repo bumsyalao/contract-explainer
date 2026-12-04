@@ -1,0 +1,42 @@
+{
+  // A separate, throwaway Worker for looking at a branch before it is merged. Deploy it with:
+  //   NEXT_PUBLIC_MAX_PAGES=30 npm run cf:build && npx wrangler deploy --config wrangler.preview.jsonc
+  // Remove it with: npx wrangler delete --config wrangler.preview.jsonc
+  // See DECISIONS.md, D34. It is not the live site: that is wrangler.jsonc, and this file never touches it.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "unwafffle-preview",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+
+  // Served only from its workers.dev address. There are no routes, so unwafffle.com and its DNS are not touched.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+
+  // Nothing here can spend money. The AI is switched off, no AI key is stored on this Worker, and both spending
+  // ceilings are zero as well. Only the saved sample works, which is all the home page demo needs.
+  "vars": {
+    "LIVE_ANALYSIS": "off",
+    "PAYMENTS_ENABLED": "off",
+    "MAX_DOCUMENT_TOKENS": "36000",
+    "MAX_PAGES": "30",
+    "DAILY_SPEND_LIMIT_USD": "0",
+    "MONTHLY_SPEND_LIMIT_USD": "0"
+  },
+
+  // Its own ledger. A Durable Object class belongs to the Worker that defines it, so this one is empty and separate
+  // from the live ledger.
+  "durable_objects": { "bindings": [{ "name": "LEDGER", "class_name": "LedgerObject" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LedgerObject"] }],
+
+  // Its own rate limit counters, with different ids from the live site's 1001 to 1003, so the two never share a count.
+  "ratelimits": [
+    { "name": "ANALYZE_LIMITER", "namespace_id": "2001", "simple": { "limit": 3, "period": 60 } },
+    { "name": "ASK_LIMITER", "namespace_id": "2002", "simple": { "limit": 15, "period": 60 } },
+    { "name": "CHECKOUT_LIMITER", "namespace_id": "2003", "simple": { "limit": 10, "period": 60 } }
+  ]
+
+  // No secrets are set on this Worker, on purpose: no GROQ_API_KEY and no TURNSTILE_SECRET_KEY.
+}

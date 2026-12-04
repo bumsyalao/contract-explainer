@@ -1,0 +1,70 @@
+name: Preview on Cloudflare
+
+# Puts a branch on a separate, throwaway Worker called unwafffle-preview, every time a branch other than main is pushed.
+# It is NOT the live site: it uses wrangler.preview.jsonc (its own name, no routes, its own ledger and rate limits, the
+# AI switched off and no AI key), so it cannot change unwafffle.com or spend money. The deploy workflow for main is
+# separate and unchanged. The address is printed in the job summary. Only one preview exists at a time: the latest push
+# replaces the last one. See DECISIONS.md, D34.
+#
+# It uses the same two repository secrets as the main deploy (CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID).
+# Remove the preview Worker when it is no longer needed with: npx wrangler delete --config wrangler.preview.jsonc
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+# One preview at a time. A newer push replaces one that is still running.
+concurrency:
+  group: preview-cloudflare
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    # Only the owner's repository deploys, so a copy of the code cannot try to.
+    if: github.repository == 'bumsyalao/contract-explainer'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the two secrets are set
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$TOKEN" ] || [ -z "$ACCOUNT" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID as repository secrets (Settings, Secrets and variables, Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_MAX_PAGES: "30"
+        run: npm run cf:build
+
+      - name: Deploy the preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx wrangler deploy --config wrangler.preview.jsonc 2>&1 | tee deploy.log
+          url=$(grep -o 'https://[^ ]*\.workers\.dev' deploy.log | head -n 1)
+          {
+            echo "## Preview"
+            echo
+            echo "Branch \`${GITHUB_REF_NAME}\`, commit \`${GITHUB_SHA::7}\`."
+            echo
+            if [ -n "$url" ]; then echo "$url"; else echo "Deployed, but the address was not found in the output. See the log above."; fi
+            echo
+            echo "A separate Worker, not unwafffle.com. The AI is off: only the saved sample works."
+          } >> "$GITHUB_STEP_SUMMARY"

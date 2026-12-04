@@ -1,3 +1,4 @@
+import { HomeDemo } from "@/components/home/HomeDemo";
 import { PremiumBlock } from "@/components/home/PremiumBlock";
 import { TrustSection } from "@/components/home/TrustSection";
 import { WorkYourWay } from "@/components/home/WorkYourWay";
@@ -15,6 +16,7 @@ export default function Home() {
           </h1>
           <p className="home__lede">Explanations in plain language, with every point quoted from your own document.</p>
         </div>
+        <HomeDemo />
         <h2 className="sr-only">Tools</h2>
         <ToolBrowser />
       </section>

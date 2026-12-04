@@ -11,7 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare deploy"
+    "cf:deploy": "opennextjs-cloudflare deploy",
+    "demo:record": "tsx scripts/record-demo.ts"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -28,6 +29,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "pdf-lib": "^1.17.1",
+    "playwright": "1.63.0",
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.1",

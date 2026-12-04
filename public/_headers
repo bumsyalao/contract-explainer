@@ -2,3 +2,7 @@
 # whenever their content does, so browsers can keep them for a year without checking again.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The home page demo. These keep their names when the demo is re-recorded, so they are kept for an hour, not a year.
+/demo/*
+  Cache-Control: public, max-age=3600
