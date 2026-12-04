@@ -18,6 +18,8 @@ export function contentSecurityPolicy({ dev = false }: { dev?: boolean } = {}): 
     `script-src 'self' 'unsafe-inline' ${turnstile}${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
+    // The home page demo video, served from this site and nowhere else.
+    "media-src 'self'",
     "font-src 'self'",
     `connect-src 'self' ${turnstile}${dev ? " ws: wss:" : ""}`,
     `frame-src ${turnstile}`,
