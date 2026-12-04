@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COMPANY, DISCLAIMER, FOOTER_COLUMNS } from "@/lib/site";
+import { COMPANY, COMPANY_URL, COPYRIGHT_YEAR, DISCLAIMER, FOOTER_COLUMNS } from "@/lib/site";
 import { liveTools } from "@/lib/tools/registry";
 import { Wordmark } from "./Wordmark";
 
@@ -31,7 +31,7 @@ export function SiteFooter() {
         ))}
       </div>
       <p className="site-footer__legal">
-        Unwafffle is a product of {COMPANY}. All rights reserved.
+        &copy; {COPYRIGHT_YEAR} Unwafffle, a product of <a href={COMPANY_URL}>{COMPANY}</a>. All rights reserved.
       </p>
     </footer>
   );

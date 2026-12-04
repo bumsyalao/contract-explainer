@@ -1453,6 +1453,15 @@ a.menu__item:hover {
   line-height: var(--lh-sm);
 }
 
+.site-footer__legal a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.site-footer__legal a:hover {
+  color: var(--ink);
+}
+
 .home {
   max-width: var(--container);
   margin: 0 auto;
