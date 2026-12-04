@@ -272,7 +272,7 @@ Still mine to do, before real documents:
 - [x] Size limits raised for the launch: 30 pages, 36000 tokens, set in `wrangler.jsonc` and the deploy workflow, with 5 questions a document (D29). Measure one real 30 page document and check the Groq spending cap before sharing widely.
 - [x] Spending ledger: daily ($1.50) and monthly ($4.00) ceilings and a server-side question count, in a Durable Object (D30). After the first deploy, check the Worker's bindings in the dashboard show `LEDGER`.
 - [ ] Re-run the evals on the paid key (`npx tsx evals/run.ts --provider groq-large`, then `evals/report.ts`) and read the results.
-- [ ] Disconnect the old Vercel project, now that the site is on Cloudflare.
+- [x] Disconnected the old Vercel project, now that the site is on Cloudflare.
 
 ## Privacy
 
