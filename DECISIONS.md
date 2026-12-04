@@ -580,7 +580,7 @@ are "decided, not built yet".
 - Details: the workflow runs only for the owner's repository, with read-only repository permissions, one deploy at a time, and fails early with a clear message if the two secrets
   (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) are missing. The Worker's own secrets (`GROQ_API_KEY`, `TURNSTILE_SECRET_KEY`) stay on Cloudflare. A deploy resets the plain settings in
   `wrangler.jsonc`, so those are changed in the file. `LIVE_ANALYSIS` starts at `off` until a Groq key is stored.
-- Vercel is no longer a target. The old Vercel project is to be disconnected once the Cloudflare site is live, and the demo link in the README moved to unwafffle.com.
+- Vercel is no longer a target. The old Vercel project has been disconnected now that the Cloudflare site is live, and the demo link in the README moved to unwafffle.com.
 - First deploy: the first run failed at the typecheck step, because Next generates the `PageProps` and `LayoutProps` types into `.next`, which a fresh clone does not have.
   The `typecheck` script now runs `next typegen` first. I then rehearsed typecheck, lint, tests, the checklist and the build in a fresh clone before merging, and the second run deployed.
 - On the live site (checked in a real browser): pages, security headers, redaction tool, sample, a working Turnstile box, the Cloudflare rate-limit binding (turned requests away after 10 a minute on the checkout route),
