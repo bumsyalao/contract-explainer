@@ -80,8 +80,8 @@ function useLoadWhenReady(frame: RefObject<HTMLElement | null>) {
   return near && used;
 }
 
-const PLAY = "M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z";
-const PAUSE = "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z";
+const PLAY = "M8 5v14l11-7z";
+const PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
 
 /** The video and its play/pause button. With reduced motion it waits, showing the picture, until play is pressed. */
 export function DemoVideo({ reducedMotion, startNow = false }: { reducedMotion: boolean; startNow?: boolean }) {
