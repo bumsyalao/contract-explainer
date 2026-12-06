@@ -318,4 +318,4 @@ Still mine to do, before real documents:
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Copyright © 2026 DarVista Tech Consultancy FZ-LLC. All rights reserved. See [LICENSE](LICENSE).
