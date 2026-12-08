@@ -716,7 +716,7 @@ are "decided, not built yet".
 - Effect: nobody may use, copy, modify, host or sell the code without written permission, and being able to see it does not change that. The notice also says the software is provided as is and is not legal advice. It is plain wording, not reviewed by a lawyer, so have it reviewed with the terms and privacy pages.
 - Limits: this does not take back the MIT license for anyone who copied the repository while it was MIT. Visibility is a separate choice. The repository can stay public (the test results and code can still be read) or be made private. The home page and the privacy page link to the test results on GitHub, which would stop working if the repository went private.
 - The safety checklist (`scripts/prepublic-check.ts`) now checks for this notice instead of MIT, and README's License section matches.
-- Status: built on the `license-all-rights-reserved` branch.
+- Status: merged into main and deployed.
 
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
