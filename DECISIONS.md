@@ -710,6 +710,14 @@ are "decided, not built yet".
 - Things to know about the preview: it is a public address that search engines could find (it has no noindex), so delete it when it is no longer needed. The Turnstile widget does not appear, because the human check is not configured on the preview and the AI is off. The preview does not share the live ledger, rate limits or secrets, so it cannot spend money or touch live data.
 - Status: merged into main and deployed.
 
+## D35. License: all rights reserved
+
+- Decision (owner): the repository's license is "Copyright © 2026 DarVista Tech Consultancy FZ-LLC. All rights reserved." It replaces the MIT license, which named the owner personally and let anyone copy, host and sell the code. The product belongs to the company, and the code (prompts, quote checking, redaction, design) is what the product is made of.
+- Effect: nobody may use, copy, modify, host or sell the code without written permission, and being able to see it does not change that. The notice also says the software is provided as is and is not legal advice. It is plain wording, not reviewed by a lawyer, so have it reviewed with the terms and privacy pages.
+- Limits: this does not take back the MIT license for anyone who copied the repository while it was MIT. Visibility is a separate choice. The repository can stay public (the test results and code can still be read) or be made private. The home page and the privacy page link to the test results on GitHub, which would stop working if the repository went private.
+- The safety checklist (`scripts/prepublic-check.ts`) now checks for this notice instead of MIT, and README's License section matches.
+- Status: built on the `license-all-rights-reserved` branch.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.

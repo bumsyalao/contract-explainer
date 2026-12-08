@@ -1,21 +1,12 @@
-MIT License
+Copyright © 2026 DarVista Tech Consultancy FZ-LLC. All rights reserved.
 
-Copyright (c) 2026 bumsyalao
+This repository and everything in it, including the source code, prompts, designs, documentation and evaluation
+data (together, the "Software"), is the proprietary property of DarVista Tech Consultancy FZ-LLC.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+No licence or other right is granted to use, copy, modify, merge, publish, distribute, sublicense, host, sell or
+make derivative works from the Software, in whole or in part, without the prior written permission of
+DarVista Tech Consultancy FZ-LLC. Being able to see the Software, for example in a public repository, does not
+grant any of these rights.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+The Software is provided "as is", without warranty of any kind. Unwafffle explains documents in plain language.
+It is not legal advice.

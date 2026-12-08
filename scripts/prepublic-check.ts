@@ -117,7 +117,7 @@ async function checkPdfs() {
     check(hasDemoLink(readme), "README has a demo link", 'README needs a demo link under a "Live demo" heading');
   }
   const license = existsSync("LICENSE") ? readFileSync("LICENSE", "utf8") : "";
-  check(/MIT License/.test(license) && /Permission is hereby granted/.test(license), "LICENSE is MIT", "LICENSE (MIT) is missing");
+  check(/All rights reserved/.test(license) && /DarVista Tech Consultancy FZ-LLC/.test(license) && !/Permission is hereby granted/.test(license), "LICENSE says all rights reserved, for the company", "LICENSE must say all rights reserved for DarVista Tech Consultancy FZ-LLC, and must not grant an open source licence");
   check(tracked.includes("DECISIONS.md"), "DECISIONS.md is committed", "DECISIONS.md is not committed");
   check(tracked.includes("evals/results/RESULTS.md"), "Eval results table is committed", "evals/results/RESULTS.md is not committed");
 }
