@@ -3,6 +3,8 @@
  * Keeping the links as data lets a test check that none of them points to a page that does not exist.
  */
 
+import { getTool } from "./tools/registry";
+
 export const COMPANY = "DarVista Tech Consultancy FZ-LLC";
 export const COMPANY_URL = "https://darvistatech.com";
 /** The year in the footer. Set by hand, so it never changes by itself on a page that was built earlier. */
@@ -21,8 +23,14 @@ export const NAV_LINKS: SiteLink[] = [
   { label: "Business", href: "/business" },
 ];
 
-/** The primary button in the header. Accounts do not exist yet, so it goes to the plans. */
-export const GET_STARTED: SiteLink = { label: "Get started", href: "/pricing" };
+/** The main tool. Its address comes from the registry, so the buttons follow it if it ever moves. */
+const EXPLAIN_HREF = getTool("explain-contract")!.href;
+
+/** The primary button in the header. It opens the tool, because there is no account to make first. */
+export const GET_STARTED: SiteLink = { label: "Get started", href: EXPLAIN_HREF };
+
+/** The primary button under the home page headline. */
+export const HERO_CTA: SiteLink = { label: "Explain a contract free", href: EXPLAIN_HREF };
 
 export const FOOTER_COLUMNS: { title: string; links: SiteLink[]; tools?: boolean }[] = [
   { title: "Product", tools: true, links: [{ label: "Pricing", href: "/pricing" }] },

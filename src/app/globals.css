@@ -16,7 +16,7 @@
   --action-ink: #ffffff;
   --high: #b3261e;
   --medium: #8a5a00;
-  --low: #2f5d8c;
+  --low: var(--action);
   --focus: #1d4ed8;
 
   /* Fonts. Inter and Source Serif 4 are self-hosted by next/font (see src/app/fonts.ts) and set --font-inter
@@ -476,6 +476,46 @@ th {
   color: var(--ink-soft);
 }
 
+/* What was found, in one line. Each count is a button to its section. */
+.glance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.glance__item {
+  display: flex;
+  align-items: center;
+}
+
+/* The dot follows its item, so a wrapped line never starts with one. */
+.glance__item:not(:last-child)::after {
+  content: "\00b7" / "";
+  margin: 0 var(--space-2);
+  color: var(--ink-soft);
+}
+
+.glance__link {
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--action);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.glance__link:hover {
+  color: var(--ink);
+}
+
 .summary__text {
   margin-top: var(--space-4);
   font-family: var(--font-sans);
@@ -563,8 +603,27 @@ th {
   border-bottom-color: var(--ink);
 }
 
+/* The scroll margin leaves the tabs in view when the summary bar jumps to the risks. */
 .tabpanel {
   padding-top: var(--space-2);
+  scroll-margin-top: var(--space-8);
+}
+
+/* Focus is moved to these so the next Tab key carries on from there. They are not controls, so they get no ring. */
+.tabpanel:focus,
+.termgroup__title:focus {
+  outline: none;
+}
+
+.termgroup {
+  margin-top: var(--space-4);
+}
+
+.termgroup__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  scroll-margin-top: var(--space-4);
 }
 
 .empty {
@@ -596,6 +655,21 @@ th {
   background: color-mix(in srgb, var(--marker) 14%, transparent);
 }
 
+/* Flagged clauses are cards. The left border carries the level, so an open card is marked by its tint and outline. */
+.list > li.risk {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--sev);
+  border-radius: var(--radius-sm);
+}
+
+.list > li.risk[data-active="true"] {
+  background: color-mix(in srgb, var(--marker) 14%, var(--paper));
+  box-shadow: 0 0 0 2px var(--marker);
+}
+
 .risk--high {
   --sev: var(--high);
 }
@@ -609,14 +683,20 @@ th {
 .risk__meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
   line-height: var(--lh-sm);
 }
 
 .risk__sev {
-  color: var(--sev);
-  font-weight: 500;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: var(--sev);
+  color: var(--paper);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .risk__cat {
@@ -624,7 +704,7 @@ th {
 }
 
 .risk__title {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
   font-family: var(--font-serif);
   font-size: var(--text-lg);
   line-height: var(--lh-lg);
@@ -939,6 +1019,11 @@ th {
     gap: var(--space-1) var(--space-3);
   }
 
+  /* All three tabs fit on one line at 375px. */
+  .tab {
+    padding: var(--space-2);
+  }
+
   .bar__note {
     order: 5;
     flex-basis: 100%;
@@ -961,6 +1046,19 @@ th {
 
   .findings {
     padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+
+  /* The whole page scrolls here, so leave room for the sticky site header too. */
+  .tabpanel {
+    scroll-margin-top: calc(var(--site-h) + var(--space-8));
+  }
+
+  .termgroup__title {
+    scroll-margin-top: calc(var(--site-h) + var(--space-4));
+  }
+
+  #findings {
+    scroll-margin-top: var(--site-h);
   }
 
   .doc {
@@ -1382,13 +1480,6 @@ a.menu__item:hover {
   margin-left: 0;
 }
 
-.card__badges {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
 .badge--soon {
   background: var(--desk);
   color: var(--ink-soft);
@@ -1499,6 +1590,13 @@ a.menu__item:hover {
   font-size: var(--text-lg);
   line-height: var(--lh-lg);
   color: var(--ink-soft);
+}
+
+.home__cta {
+  min-height: 3.25rem;
+  margin-top: var(--space-5);
+  padding: 0 var(--space-6);
+  font-size: var(--text-lg);
 }
 
 /* The demo: a recording of the real tool, in a plain browser-style frame, between the headline and the tool grid. */
@@ -1625,25 +1723,18 @@ a.menu__item:hover {
   }
 }
 
-@media (min-width: 58rem) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--space-5);
+  padding: var(--space-6);
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 
-.card:not(.card--soon):hover {
+.card:hover {
   border-color: var(--line-strong);
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(22, 33, 58, 0.06);
@@ -1657,15 +1748,6 @@ a.menu__item:hover {
 
 .card__link:focus-visible {
   outline: none;
-}
-
-.card--soon {
-  background: var(--panel);
-  color: var(--ink-soft);
-}
-
-.card--soon .card__name {
-  color: var(--ink-soft);
 }
 
 .card__top {
@@ -1682,14 +1764,10 @@ a.menu__item:hover {
   color: var(--action);
 }
 
-.card--soon .card__icon {
-  color: var(--ink-soft);
-}
-
 .card__name {
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
   letter-spacing: var(--tracking-heading);
-  line-height: var(--lh-xl);
+  line-height: var(--lh-2xl);
 }
 
 .card__link {
@@ -1708,17 +1786,50 @@ a.menu__item:hover {
 .card__text {
   margin-top: var(--space-2);
   color: var(--ink-soft);
+}
+
+.card__open {
+  margin-top: auto;
+  padding-top: var(--space-5);
+  color: var(--action);
+  font-weight: 500;
+}
+
+.card:hover .card__open {
+  text-decoration: underline;
+}
+
+/* Tools that are not ready yet: a quiet list with no boxes and no links. */
+.next {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.next__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.next__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.next__item {
   font-size: var(--text-sm);
   line-height: var(--lh-sm);
 }
 
-.card__more {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
+.next__name {
+  font-weight: 500;
 }
 
 .prose {
@@ -1858,38 +1969,7 @@ a.menu__item:hover {
   }
 }
 
-/* ---------- Home: filters, bands, trust, premium ---------- */
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-6);
-}
-
-.filter {
-  min-height: 2.75rem;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--paper);
-  font-size: var(--text-sm);
-  line-height: var(--lh-sm);
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
-}
-
-.filter:hover {
-  border-color: var(--line-strong);
-}
-
-.filter[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #ffffff;
-}
+/* ---------- Home: bands, trust, premium ---------- */
 
 .band {
   padding: var(--space-9) 0;
@@ -2472,13 +2552,12 @@ a.menu__item:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .filter,
   .nav-link,
   .menu__button {
     transition: none;
   }
 
-  .card:not(.card--soon):hover {
+  .card:hover {
     transform: none;
   }
 }

@@ -85,11 +85,11 @@ describe("the demo video", () => {
 });
 
 describe("where the demo sits and what it is made of", () => {
-  it("is between the hero text and the tool grid on the home page", () => {
+  it("is between the hero text and the tool cards on the home page", () => {
     const page = read("src/app/page.tsx");
     const hero = page.indexOf("home__hero");
     const demo = page.indexOf("<HomeDemo />");
-    const tools = page.indexOf("<ToolBrowser />");
+    const tools = page.indexOf("<ToolShowcase />");
     expect(hero).toBeGreaterThan(-1);
     expect(demo).toBeGreaterThan(hero);
     expect(tools).toBeGreaterThan(demo);

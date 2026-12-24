@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { GET_STARTED, NAV_LINKS } from "@/lib/site";
-import { TOOLS } from "@/lib/tools/registry";
+import { comingSoonTools, liveTools } from "@/lib/tools/registry";
 import { CreditBadge } from "../billing/CreditBadge";
 
 /** The whole navigation as one panel, for narrow screens. */
@@ -28,8 +28,8 @@ export function MobileMenu({ showCredits = false }: { showCredits?: boolean }) {
     };
   }, [open]);
 
-  const live = TOOLS.filter((t) => t.status === "live");
-  const soon = TOOLS.filter((t) => t.status !== "live");
+  const live = liveTools();
+  const soon = comingSoonTools();
 
   return (
     <div className="mobile-menu" ref={root}>

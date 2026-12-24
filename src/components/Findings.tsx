@@ -1,14 +1,17 @@
 "use client";
 
 import { useId, useState, type KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import type { AnalyzeResponse, SampleResponse } from "@/lib/api/types";
 import type { Selection } from "@/lib/ui/highlight";
+import { summaryItems, type SummaryTarget } from "@/lib/ui/summary";
 import { AskPanel } from "./AskPanel";
 import { JumpLink } from "./JumpLink";
 import type { LabelEntry } from "@/lib/redact/redact";
 import { KeyTerms } from "./KeyTerms";
 import { useReveal } from "./reveal";
 import { RiskList } from "./RiskList";
+import { SummaryBar } from "./SummaryBar";
 
 type Props = {
   data: AnalyzeResponse;
@@ -45,6 +48,17 @@ export function Findings({ data, saved, liveEnabled, labels, activeKey, onShow }
     { id: "ask", label: "Ask a question" },
   ];
 
+  /** From the summary bar: open the right tab, then bring its section into view and move keyboard focus there. */
+  function goTo(target: SummaryTarget) {
+    // The section is hidden until its tab is open, and a hidden element cannot be scrolled to.
+    flushSync(() => setTab(target === "risks" ? "risks" : "terms"));
+    const el = document.getElementById(target === "risks" ? `${base}-panel-risks` : `${base}-group-${target}`);
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  }
+
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     const i = tabs.findIndex((t) => t.id === tab);
     let next = i;
@@ -67,6 +81,7 @@ export function Findings({ data, saved, liveEnabled, labels, activeKey, onShow }
             {reveal(keyTerms.parties.map((p) => `${p.name} (${p.role})`).join(" and "))}
           </p>
         )}
+        <SummaryBar items={summaryItems(data)} onGo={goTo} />
         <p className="summary__text">{reveal(keyTerms.summary)}</p>
         <p className="summary__check">
           Every highlighted quote was found in the document.
@@ -123,11 +138,11 @@ export function Findings({ data, saved, liveEnabled, labels, activeKey, onShow }
 
       {/* All three panels stay mounted and the inactive ones are hidden, so the question history
           and any half-typed question survive a trip to another tab. */}
-      <div role="tabpanel" id={`${base}-panel-risks`} aria-labelledby={`${base}-tab-risks`} className="tabpanel" hidden={tab !== "risks"}>
+      <div role="tabpanel" id={`${base}-panel-risks`} aria-labelledby={`${base}-tab-risks`} tabIndex={-1} className="tabpanel" hidden={tab !== "risks"}>
         <RiskList flags={flags} activeKey={activeKey} onShow={onShow} />
       </div>
       <div role="tabpanel" id={`${base}-panel-terms`} aria-labelledby={`${base}-tab-terms`} className="tabpanel" hidden={tab !== "terms"}>
-        <KeyTerms terms={keyTerms.key_terms} activeKey={activeKey} onShow={onShow} />
+        <KeyTerms terms={keyTerms.key_terms} activeKey={activeKey} onShow={onShow} headingId={(g) => `${base}-group-${g}`} />
       </div>
       <div role="tabpanel" id={`${base}-panel-ask`} aria-labelledby={`${base}-tab-ask`} className="tabpanel" hidden={tab !== "ask"}>
         <AskPanel data={data} saved={saved} liveEnabled={liveEnabled} labels={labels} activeKey={activeKey} onShow={onShow} onGoToRisks={() => setTab("risks")} />

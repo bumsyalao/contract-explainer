@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { CATEGORIES, TOOLS, filterTools, getTool, liveTools, toolsIn, usedCategories } from "./registry";
+import { CATEGORIES, TOOLS, comingSoonTools, getTool, liveTools, toolsIn, usedCategories } from "./registry";
 
 const pageFor = (href: string) => path.join(process.cwd(), "src/app", href, "page.tsx");
 
@@ -49,15 +49,9 @@ describe("tool registry", () => {
     expect(toolsIn("privacy").map((t) => t.id)).toEqual(["redact"]);
   });
 
-  it("filters by category and always puts live tools first", () => {
-    expect(filterTools("all")).toHaveLength(TOOLS.length);
-    expect(filterTools("all").slice(0, 2).map((t) => t.status)).toEqual(["live", "live"]);
-    expect(filterTools("privacy").map((t) => t.id)).toEqual(["redact"]);
-    expect(filterTools("understand")[0].id).toBe("explain-contract");
-    for (const c of CATEGORIES) {
-      const list = filterTools(c.id);
-      expect(list.length, c.id).toBeGreaterThan(0);
-      expect(list.every((t) => t.category === c.id)).toBe(true);
-    }
+  it("splits every tool into live or coming soon, with none lost or listed twice", () => {
+    const split = [...liveTools(), ...comingSoonTools()].map((t) => t.id);
+    expect([...split].sort()).toEqual(TOOLS.map((t) => t.id).sort());
+    expect(comingSoonTools()).toHaveLength(4);
   });
 });

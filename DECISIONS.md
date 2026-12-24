@@ -718,6 +718,19 @@ are "decided, not built yet".
 - The safety checklist (`scripts/prepublic-check.ts`) now checks for this notice instead of MIT, and README's License section matches.
 - Status: merged into main and deployed.
 
+## D36. Straight to the tool, live tools first, and results that scan
+
+- Decision (owner): four changes to the home page and the contract results. They replace the parts of D19 about "Get started" and the category filter.
+- Buttons: "Get started" in the header and the new "Explain a contract free" under the headline both open the Explain a contract tool. The address comes from `src/lib/tools/registry.ts` through `src/lib/site.ts`. Pricing stays in the navigation and in the closing banner.
+- Tools: the live tools are large cards and the others are a plain "Coming next" list with no links. The filter is gone, because it sorted six tools of which two worked. The split is the registry's `status`, so changing a tool to `live` moves it up.
+- Results summary: one line of counts in the existing summary, each a button to its section. The counting is in `src/lib/ui/summary.ts` and reads only the verified lists the page shows, so a point dropped by quote checking is never counted.
+  - "Clauses to check" counts clauses, not flags, so two flags on one clause count once. The Risks tab still shows the number of flags.
+  - "Deadlines" are end dates and notice periods. "Payment terms" are amounts, schedules and deposits. Renewals, start dates and late fees stay under "Other key terms". The key terms tab is now split into the same sections, so each count has a place to go.
+- Risk levels: a filled pill with the level in words, and a left border in the same colour. Low risk moved from blue to the brand teal. The level is always written out, so colour is never the only signal.
+- Contrast: no text failed WCAG AA. The grey used for quotes and labels was already above 4.5 to 1 on every background, so it is unchanged. A test now holds the text colours and the three levels to it.
+- The home page demo was re-recorded with `npm run demo:record` (D34), so it shows the new results view.
+- Status: built on the `ux-fixes` branch, not yet merged.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.

@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { HomeDemo } from "@/components/home/HomeDemo";
 import { PremiumBlock } from "@/components/home/PremiumBlock";
 import { TrustSection } from "@/components/home/TrustSection";
 import { WorkYourWay } from "@/components/home/WorkYourWay";
-import { ToolBrowser } from "@/components/ToolBrowser";
+import { ToolShowcase } from "@/components/ToolShowcase";
+import { HERO_CTA } from "@/lib/site";
 import { fraunces } from "./home-font";
 
 export default function Home() {
@@ -15,10 +17,13 @@ export default function Home() {
             Every tool you need to <span className="marker-band">understand</span> what you sign
           </h1>
           <p className="home__lede">Explanations in plain language, with every point quoted from your own document.</p>
+          <Link href={HERO_CTA.href} className="btn btn--primary home__cta">
+            {HERO_CTA.label}
+          </Link>
         </div>
         <HomeDemo />
         <h2 className="sr-only">Tools</h2>
-        <ToolBrowser />
+        <ToolShowcase />
       </section>
       <WorkYourWay />
       <TrustSection />
