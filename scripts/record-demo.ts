@@ -347,7 +347,8 @@ async function record(workDir: string) {
   await clickOn(page, page.getByRole("tab", { name: /Ask a question/ }));
   const chip = page.getByRole("button", { name: SAMPLE_QUESTION, exact: true });
   await appears("The saved question", chip);
-  await sleep(500);
+  // The questions can start below the window. The pointer only reaches what is on screen, so bring them up first.
+  await easeScroll(page, pane, await offsetIn(chip, 400), 500);
   await clickOn(page, chip);
   timings["answer"] = await appears("The cited answer", page.locator(".answer .cite").first());
   if (!(await page.locator(".answer__text").first().innerText()).trim()) fail("The answer is empty.");
