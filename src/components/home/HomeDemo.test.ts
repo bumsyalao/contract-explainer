@@ -95,10 +95,10 @@ describe("where the demo sits and what it is made of", () => {
     expect(tools).toBeGreaterThan(demo);
   });
 
-  it("is at most 960px wide, with a 1px line border, a 12px radius and only the site's tokens for colour", () => {
+  it("lines up with the shared page container, with a 1px line border, a 12px radius and only the site's tokens for colour", () => {
     const css = read("src/app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     const block = (name: string) => css.match(new RegExp(`(?:^|\\n)\\.${name}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
-    expect(block("demo")).toMatch(/max-width:\s*60rem/);
+    expect(block("demo")).not.toMatch(/max-width/);
     expect(block("demo__frame")).toMatch(/border:\s*1px solid var\(--line\)/);
     expect(block("demo__frame")).toMatch(/border-radius:\s*var\(--radius-md\)/);
     expect(block("demo__caption")).toMatch(/font-size:\s*var\(--text-sm\)/);

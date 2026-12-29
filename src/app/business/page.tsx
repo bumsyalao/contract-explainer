@@ -1,7 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { CONTACT_EMAIL } from "@/lib/site";
 
-export const metadata: Metadata = { title: "For teams and business", description: "Unwafffle for teams. Tell us what you need." };
+export const metadata = pageMetadata({
+  title: "For teams and business",
+  description: "Unwafffle for teams. Tell us what you need.",
+  path: "/business",
+});
 
 export default function Page() {
   return (

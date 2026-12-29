@@ -1,6 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = { title: "About", description: "What Unwafffle is and who makes it." };
+export const metadata = pageMetadata({
+  title: "About",
+  description: "What Unwafffle is and who makes it.",
+  path: "/about",
+});
 
 export default function Page() {
   return (

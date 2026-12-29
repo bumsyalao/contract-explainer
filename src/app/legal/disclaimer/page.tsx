@@ -1,8 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import { PlaceholderPage } from "@/components/PlaceholderPage";
 import { DISCLAIMER } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Disclaimer" };
+export const metadata = pageMetadata({
+  title: "Disclaimer",
+  description: "Unwafffle explains documents in plain language. It is not legal advice.",
+  path: "/legal/disclaimer",
+});
 
 export default function Page() {
   return (

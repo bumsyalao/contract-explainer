@@ -9,6 +9,7 @@ import { isOnlyForeign } from "@/lib/safety/foreign-text";
 import { isVerdictQuestion, VERDICT_DECLINE_MESSAGE } from "@/lib/qa/verdict";
 import { askQuestion, ApiClientError } from "@/lib/ui/client";
 import type { Selection } from "@/lib/ui/highlight";
+import { questionLabel } from "@/lib/ui/labels";
 import { JumpLink } from "./JumpLink";
 import { useReveal } from "./reveal";
 
@@ -164,7 +165,7 @@ export function AskPanel({ data, saved, liveEnabled, labels, activeKey, onShow, 
             disabled={busy || (left === 0 && !saved?.some((q) => q.question === s))}
             onClick={() => void ask(s)}
           >
-            {s}
+            {questionLabel(s)}
           </button>
         ))}
       </div>

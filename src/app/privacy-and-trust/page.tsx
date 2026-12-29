@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { CONTACT_EMAIL, EVAL_RESULTS_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Privacy and trust",
   description: "What happens to your document, what is sent, what is stored, and how every point is checked.",
-};
+  path: "/privacy-and-trust",
+});
 
 export default function Page() {
   return (

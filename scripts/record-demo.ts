@@ -46,7 +46,8 @@ const MAX_SECONDS = 21;
 const MP4_MAX_BYTES = 2_000_000;
 const GIF_MAX_BYTES = 5_000_000;
 
-const SAMPLE_QUESTION = "When do I get paid, and what happens if I am late?";
+// The button text, from questionLabel in src/lib/ui/labels.ts.
+const SAMPLE_QUESTION = "When am I paid? What if I am late?";
 const RISK_TITLE = "Uncapped contractor liability";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

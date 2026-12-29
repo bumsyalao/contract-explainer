@@ -4,8 +4,11 @@ import { PremiumBlock } from "@/components/home/PremiumBlock";
 import { TrustSection } from "@/components/home/TrustSection";
 import { WorkYourWay } from "@/components/home/WorkYourWay";
 import { ToolShowcase } from "@/components/ToolShowcase";
+import { pageMetadata, SITE_DESCRIPTION } from "@/lib/metadata";
 import { HERO_CTA } from "@/lib/site";
 import { fraunces } from "./home-font";
+
+export const metadata = pageMetadata({ description: SITE_DESCRIPTION, path: "/" });
 
 export default function Home() {
   return (

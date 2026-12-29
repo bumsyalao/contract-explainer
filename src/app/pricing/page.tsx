@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
 import Link from "next/link";
 import { PaymentsNotice } from "@/components/billing/PaymentsNotice";
 import { analysesLabel, PLANS, priceLabel } from "@/lib/billing/plans";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Pricing",
   description: "Plans for Unwafffle, in US dollars. Start free. Payments open soon.",
-};
+  path: "/pricing",
+});
 
 const FAQ = [
   {

@@ -52,7 +52,7 @@ export function ContractIntro({ liveEnabled, loading, error, onFile, onSample, o
               </button>
               {!outOfCredits && (
                 <button type="button" className="btn btn--secondary" onClick={onExample}>
-                  Try the redaction tool on an example
+                  Try redaction on an example
                 </button>
               )}
             </div>

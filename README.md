@@ -31,7 +31,7 @@ anything because of what a tool like this says.
 **https://unwafffle.com**
 
 The live site analyses documents you upload, and also has the sample contract from a saved result.
-You can also try the redaction tool on the live site, which sends nothing anywhere: choose "Try the redaction tool on an example", or pick a PDF of your own. It is read on
+You can also try the redaction tool on the live site, which sends nothing anywhere: choose "Try redaction on an example", or pick a PDF of your own. It is read on
 your device and nothing is uploaded. To try the full analysis on your own made-up contract,
 run it yourself (see below).
 

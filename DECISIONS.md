@@ -731,6 +731,20 @@ are "decided, not built yet".
 - The home page demo was re-recorded with `npm run demo:record` (D34), so it shows the new results view.
 - Status: merged into main and deployed.
 
+## D37. Design polish before publishing
+
+- Decision (owner): 17 polish rules applied across the site, without changing the design direction. `src/polish.test.ts` holds the ones that can be checked from the source.
+- One edge: every page starts on the same left line as the header, through `--gutter` and `--edge` in `globals.css`. Text pages, pricing and checkout were centred columns and are now left aligned. The home page demo is as wide as the page container (it was 960px, D34). In the two-panel workspace the header and tool bar move out to the window's edges with the panels. Home page columns and the footer share their middle line.
+- Sharing: `pageMetadata` in `src/lib/metadata.ts` gives each page its own title, description, address and picture. Before, every shared link showed the home page's title. The picture is `public/social-card.png`, redrawn in the brand fonts by `scripts/make-social-image.ts` (the old one had fallen back to a system serif).
+- Rows and quotes: the active row's highlight fills the gutter beside the text, so the words stay on the heading's line. Quotes lose their side rule and get quote marks, with the opening one hung outside the text.
+- Shadows carry the desk's warm hue. All colours outside `:root` are tokens.
+- Codes: redaction labels use the system code font with a slashed zero, because Inter as Google serves it has none.
+- Buttons never wrap. The sample's two long saved questions have shorter button text (`questionLabel`), and the full question still heads the answer.
+- Full-height layouts use `svh`. The two underlines in the redaction preview are explained in words.
+- Not needed: there is no fading gradient on the site to ease (the marker band and the demo placeholder are hard-edged on purpose), and no overlapping parts that fade one by one.
+- Known exception: the README and LinkedIn GIF runs at about 8 frames a second to stay under 5 MB. The site uses the 25 frames a second video.
+- Status: built on the `ux-fixes` branch, not yet merged.
+
 ## Future enhancements
 - Make the analysis calls more reliable when the model returns JSON the server rejects: more retries, a different retry strategy, or a shorter output. It failed twice in a row on one contract in the last eval run.
 - Scanned PDFs through OCR.

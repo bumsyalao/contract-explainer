@@ -68,3 +68,12 @@ export function clauseLabel(id: string): string {
 export function locationLabel(clauseId: string, page: number): string {
   return `${clauseLabel(clauseId)}, page ${page}`;
 }
+
+/** Shorter button text for the sample's longer saved questions, so each button stays on one line on a phone. */
+const SHORT_QUESTIONS: Record<string, string> = {
+  "How much notice does each side have to give to end the contract?": "How much notice to end it?",
+  "When do I get paid, and what happens if I am late?": "When am I paid? What if I am late?",
+};
+
+/** What a suggested question's button says. The full question is still what is asked, and it heads the answer. */
+export const questionLabel = (question: string): string => SHORT_QUESTIONS[question] ?? question;

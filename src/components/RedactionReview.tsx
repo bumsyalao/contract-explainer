@@ -269,6 +269,11 @@ export function RedactionReview({ mode, name, pages, suggestions, selected, live
               What was found
             </button>
           </div>
+          {view === "found" && (
+            <p className="review__key">
+              <span className="found">Solid underline</span>: will be replaced. <span className="kept">Dashed underline</span>: stays as it is.
+            </p>
+          )}
           {pages.map((page) => (
             <article key={page.page} className="sheet" aria-label={`Page ${page.page}`}>
               <p className="sheet__page">Page {page.page}</p>

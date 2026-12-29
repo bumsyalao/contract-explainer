@@ -3,24 +3,22 @@ import { inter, sourceSerif } from "./fonts";
 import { FooterGate } from "@/components/shell/FooterGate";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
+import { pageMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/metadata";
 import "./globals.css";
-
-const TITLE = "Unwafffle: understand what you sign";
-const DESCRIPTION =
-  "Tools that explain documents in plain language. Every point is quoted from your document and checked against its exact words. Explains and flags. Not legal advice.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://unwafffle.com"),
-  title: { default: TITLE, template: "%s | Unwafffle" },
-  description: DESCRIPTION,
+  ...pageMetadata({ description: SITE_DESCRIPTION, path: "/" }),
+  title: { default: SITE_TITLE, template: "%s | Unwafffle" },
+  // The canonical address belongs to a page, not to the layout that every page shares.
+  alternates: undefined,
   applicationName: "Unwafffle",
-  openGraph: { siteName: "Unwafffle", type: "website", title: TITLE, description: DESCRIPTION, locale: "en" },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
